@@ -1,4 +1,4 @@
-﻿<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Liga Pau Brasil • Dezembro 2026</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eff3f2;font:15px system-ui;color:#102f2c}header{background:#082f2d;color:white}main,.wrap{max-width:1180px;margin:auto;padding:0 4%}.flex,nav,.line,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.brand{height:78px;font-size:19px;font-weight:800;letter-spacing:-.6px}svg{width:35px;vertical-align:middle;margin-right:9px}a{color:#cbf585;font-size:14px;letter-spacing:0;text-decoration:none}h1{font-size:clamp(32px,5vw,54px);letter-spacing:-2px;margin:12px 0 6px}header p{color:#bdd0cd;margin:0 0 26px}button,input{font:inherit;cursor:pointer;border:0;color:inherit;background:none}nav{justify-content:start;gap:24px}nav button{padding:14px 2px;border-bottom:4px solid transparent;font-weight:600}nav button[aria-pressed=true]{border-color:#c3fa76;color:#c3fa76}main{display:grid;grid-template-columns:1.1fr 1fr;gap:22px;align-items:start;margin:26px auto}section,aside{background:white;border-radius:18px;overflow:hidden;border:1px solid #dce6e2}aside{position:sticky;top:14px}.pad{padding:21px}h2{margin:0;font-size:21px;letter-spacing:-.6px}small,.sub{color:#56706c;font-size:13px}input{width:100%;background:#f2f6f5;margin-top:16px;border-radius:9px;padding:12px;cursor:text}.row{width:100%;padding:15px 18px;border-top:1px solid #edf1f0;text-align:left}.row:hover{background:#f6faf9}.row[aria-pressed=true]{background:#e0f6e7;box-shadow:inset 4px 0 #158057}.name{flex:1}.name small{display:block;margin-top:4px}.rank{width:34px;font-weight:750;text-align:center}.top{background:#ffe9a2;border-radius:10px;padding:7px 0}.points{font-weight:800;font-size:18px}.hero{background:linear-gradient(115deg,#104d43,#096352);color:white}.hero small{color:#d1ebe4}.hero strong{font-size:33px;color:#d1ff93}.hero h2{margin:7px 0}.metric{margin-top:19px}.track{height:7px;border-radius:5px;background:#e6eceb;margin:8px 0 5px;overflow:hidden}.track div{height:100%;background:#65afa1}.won .track div{background:#098553}.won b,.good{color:#087348}.line{font-size:14px}.sub{line-height:1.55;margin:18px 0 0}#back{display:none}.empty{padding:20px}#stamp{font-size:13px}body{padding-bottom:32px}
@@ -37,7 +37,7 @@ tbody td:nth-child(3),thead tr:first-child th:nth-child(3){position:sticky;left:
 .toolbar{gap:8px}.toolbar h2{font-size:18px}.toolbar input,select{width:100%}
 td,th{padding:10px 6px}table{font-size:13px}
 .compact td:nth-child(3){white-space:normal;min-width:88px}
-.compact td:nth-child(2),.compact th:nth-child(2){display:none}
+.compact td:nth-child(2),.compact thead tr:first-child th:nth-child(2){display:none}
 .wide td:nth-child(3),.wide thead tr:first-child th:nth-child(3){position:sticky;left:0;max-width:114px;white-space:normal;min-width:100px}
 }
 </style>
@@ -53,6 +53,27 @@ td,th{padding:10px 6px}table{font-size:13px}
 <main hidden><section><div class="pad"><div class="flex"><h2>Classificação</h2><small id="count"></small></div><input type="search" placeholder="Buscar vendedor ou setor" aria-label="Buscar vendedor ou setor"></div><div id="list"></div></section><aside></aside></main>
 <script src="dados.js"></script><script>
 const $=s=>document.querySelector(s),esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),fmt=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:2}),norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+// Ordem das tabelas de vendedores nos relatórios de dezembro.
+const ordem={
+ Patos:['Marketplace','SKU/PDV','Score 5 TT','NAB Zero','Pure Gold','Oferta de pontos','SKU Cooler','Volume RGB','Aderência'],
+ Sousa:['Marketplace','Task NAB','SKU/PDV','Score 5 TT','Oferta de pontos','NAB Zero','Pure Gold','Giro'],
+ Segmentado:['Task NAB','NAB Zero','Score independente','Pure Gold OW','Oferta de pontos','Loja Ideal']
+};
+const titulo=x=>({'Marketplace':'Task MKT','Pure Gold':'Stella PG e Corona 600','Pure Gold OW':'Stella PG e Corona 600 (OW)','Giro':'Giro SOPI','SKU Cooler':'SKU/PDV com cooler','Aderência':'Aderência política comercial','Score 5 TT':'Score 5 · Fat e portfólio ideal'}[x.name]||x.name);
+for(const [g,rows] of Object.entries(liga.groups)){
+ for(const r of rows) r.items.sort((a,b)=>ordem[g].indexOf(a.name)-ordem[g].indexOf(b.name));
+}
+const inteiro=n=>Math.round(n+1e-9).toLocaleString('pt-BR',{useGrouping:false});
+function valores(x){
+ const {name,goal,value}=x;
+ const pct=inteiro(value/goal*100)+'%';
+ if(name==='Aderência')return [inteiro(goal*100)+'%',inteiro(value*100)+'%','—',pct];
+ let gap=value-goal;
+ if(['SKU/PDV','Task NAB','Volume RGB','Pure Gold OW'].includes(name))gap=-gap;
+ if(group==='Segmentado' && name==='Task NAB')gap=Math.max(0,gap);
+ const numero=n=>fmt(Math.round((Math.abs(n)+1e-10)*100)/100*Math.sign(n));
+ return [inteiro(goal),numero(value),numero(gap),pct];
+}
 let group,selected;
 function home(){document.body.classList.remove('detail')}
 function render(){
@@ -70,8 +91,8 @@ function render(){
  if(!r){$('#list').innerHTML='<div class="empty">Nenhum resultado. Tente outro nome ou setor.</div>';$('aside').hidden=true;return}
  $('aside').hidden=false;
  $('aside').innerHTML=`<div class="hero pad"><button id="back">← Classificação</button><small>${r.rank}º em ${group} · Setor ${r.sector}</small><h2>${esc(r.name)}</h2><strong>${r.points}</strong> / ${r.items.reduce((a,i)=>a+i.w,0)} pontos</div><div class="pad"><h2>Desempenho por meta</h2>${r.items.map(i=>{
- const pct=i.value/i.goal*100,unit=n=>i.name==='Aderência'?fmt(n*100)+'%':fmt(n);
- return `<div class="metric ${i.won?'won':''}"><div class="line"><b>${i.name}</b><span>${i.won?'✓ +':''}${i.w} pts</span></div><div class="track"><div style="width:${Math.min(pct,100)}%"></div></div><div class="line"><small>${unit(i.value)} / ${unit(i.goal)} · ${fmt(pct)}%</small><small class="${i.won?'good':''}">${i.won?'Atingida':'Falta '+(i.name==='Aderência'?fmt((i.goal-i.value)*100)+' p.p.':unit(i.goal-i.value))}</small></div></div>`
+ const [meta,real,,atingimento]=valores(i),pct=i.value/i.goal*100,unit=n=>i.name==='Aderência'?fmt(n*100)+'%':fmt(n);
+ return `<div class="metric ${i.won?'won':''}"><div class="line"><b>${titulo(i)}</b><span>${i.won?'✓ +':''}${i.w} pts</span></div><div class="track"><div style="width:${Math.min(pct,100)}%"></div></div><div class="line"><small>Meta ${meta} · Real ${real} · ${atingimento}</small><small class="${i.won?'good':''}">${i.won?'Atingida':'Falta '+(i.name==='Aderência'?fmt((i.goal-i.value)*100)+' p.p.':unit(i.goal-i.value))}</small></div></div>`
  }).join('')}<p class="sub">Cada meta atingida vale o peso integral. Para classificar, a liga soma aos pontos o atingimento de ${group==='Patos'?'VendeBees dividido por 1.000':'Marketplace em valor decimal'}.</p></div>`;
  $('#back').onclick=()=>{home();$('#list [aria-pressed=true]').focus()};
 }
@@ -90,7 +111,7 @@ function board(){
  const table=$('table');
  table.className=all?'wide':'compact';
  table.innerHTML='<thead><tr>'+['Pos.','Setor','Vendedor','Pts'].map(t=>'<th rowspan="2">'+t+'</th>').join('')+
- items.map(x=>`<th colspan="4">${x.name} · ${x.w} pts</th>`).join('')+'</tr><tr>'+
+ items.map(x=>`<th colspan="4">${titulo(x)} · ${x.w} pts</th>`).join('')+'</tr><tr>'+
  items.map(()=>'<th>Meta</th><th>Real</th><th>Gap</th><th>%</th>').join('')+'</tr></thead><tbody></tbody>';
  const body=table.tBodies[0];
  data.forEach(r=>{
@@ -98,19 +119,19 @@ function board(){
  tr.innerHTML=`<td style="background:hsl(${125*(1-(r.rank-1)/Math.max(1,rows.length-1))} 68% 67%)">${r.rank}º</td><td>${r.sector}</td><td><button>${esc(r.name)}</button></td><td><b>${r.points}</b></td>`+
  items.map(({i})=>{
  const x=r.items[i],pct=x.value/x.goal*100;
- const unit=n=>x.name==='Aderência'?fmt(100*n)+'%':fmt(n);
- return `<td>${unit(x.goal)}</td><td>${unit(x.value)}</td><td>${unit(x.value-x.goal)}</td><td style="font-weight:700;color:${x.won?'#72e7a2':pct>=50?'#ffda79':'#ff947e'}">${fmt(pct)}%</td>`
+ const [meta,real,gap,atingimento]=valores(x);
+ return `<td>${meta}</td><td>${real}</td><td>${gap}</td><td style="font-weight:700;color:${x.won?'#72e7a2':pct>=50?'#ffda79':'#ff947e'}">${atingimento}</td>`
  }).join('');
  tr.querySelector('button').onclick=()=>{mode(true);$('main input').value='';selected=r;render();document.body.classList.add('detail');scrollTo(0,0)};
  });
  if(!data.length)body.insertRow().insertCell().outerHTML='<td style="color:white" colspan="40">Nenhum vendedor encontrado.</td>';
- $('#note').textContent=data.length+' de '+rows.length+' setores · Posição e pontos da liga · Gap = realizado menos meta. Selecione um nome para abrir a ficha.';
+ $('#note').textContent=data.length+' de '+rows.length+' setores · Posição e pontos da liga · Gap segue o PDF. Em SKU/PDV, Task NAB, RGB e PG (OW), é meta menos real. Task NAB da Liga OFF limita o mínimo a zero. Nos demais, é real menos meta. Aderência não tem Gap. Percentuais usam valores sem arredondar. Selecione um nome para abrir a ficha.';
  $('.scroller').scrollTo(0,0);
 }
-$('#metric').onchange=board;$('#search').oninput=board;
-function choose(g){home();group=g;selected=null;
+$('#metric').onchange=()=>{$('.scroller').scrollLeft=0;board()};$('#search').oninput=board;
+function choose(g){home();$(".scroller").scrollLeft=0;group=g;selected=null;
  $('#heading').textContent='Liga '+(g==='Segmentado'?'OFF':'ON')+' · '+g;
- $('#metric').innerHTML='<option value="-1">Todos os indicadores</option>'+liga.groups[g][0].items.map((x,i)=>`<option value="${i}">${x.name}</option>`).join('');
+ $('#metric').innerHTML='<option value="-1">Todos os indicadores</option>'+liga.groups[g][0].items.map((x,i)=>`<option value="${i}">${titulo(x)}</option>`).join('');
  if(matchMedia('(max-width:800px)').matches)$('#metric').value='0';
  $('#search').value='';mode(false);board();$('main input').value='';for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',b.textContent===g);render()}
 for(const g of Object.keys(liga.groups)){const b=document.createElement('button');b.textContent=g;b.onclick=()=>choose(g);$('nav').append(b)}
