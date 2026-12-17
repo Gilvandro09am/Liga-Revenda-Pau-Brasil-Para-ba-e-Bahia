@@ -1,4 +1,4 @@
-﻿import sys,json,datetime,pathlib,os
+import sys,json,datetime,pathlib,os
 sys.path.insert(0,'.tools')
 from bases import tabela as table, versao, MES
 version,stamp=versao()
@@ -10,8 +10,12 @@ def total(df,col):
 def count(df):
     return df.groupby('idSetor').size()
 b=table('fBeesForce')
-b['idSetor']=b.idPdv.map(table('dClientes').set_index('idPDV').idSetor)
-valid=b[b.Validada>0]
+import oportunidades
+clientes=table('dClientes')
+portfolio=table('fPortifolioIdeal')
+selecao=oportunidades.filtros(b)
+b['idSetor']=b.idPdv.map(clientes.set_index('idPDV').idSetor)
+
 v=table('fVolumesNabZero')
 g=table('fGiro')
 p=table('fCoberturaPureGold')
@@ -23,10 +27,10 @@ vis=table('fVendendoComBees')
 visits=total(vis,'Visitas Efetivas')
 bonus=(total(vis,'Aba Presentinho')/visits).clip(upper=1).fillna(0)
 metrics={
-'Marketplace':('TASK MARKETPLACE',count(valid[valid['Cluster Primário']=='Marketplace'])),
-'Task NAB':('TASK NAB',count(valid[valid.Categoria.str.contains('NAB',case=False,na=False)&valid['Cluster Primário'].str.contains('Desenvolvimento de Portfólio',case=False,na=False)])),
-'SKU/PDV':('sku/pdv cerveja',total(b[(b['Cluster Secundário']=='SKU/PDV')&b['Texto da Tarefa'].str.contains('SKUs distintos de (?:CERVEJA|NAB|MATCH|MARKETPLACE)',case=False,na=False)],'Validada')),
-'Score 5 TT':('TASK FAT|FSCORE FATURAMENTO',total(table('fPortifolioIdeal'),'Column11').add(count(f[f['TASK FAT']==1]),fill_value=0)),
+'Marketplace':('TASK MARKETPLACE',count(b[selecao['Marketplace'] & b.Validada.gt(0)])),
+'Task NAB':('TASK NAB',count(b[selecao['Task NAB'] & b.Validada.gt(0)])),
+'SKU/PDV':('sku/pdv cerveja',total(b[selecao['SKU/PDV']],'Validada')),
+'Score 5 TT':('TASK FAT|FSCORE FATURAMENTO',total(portfolio,'Column11').add(count(f[f['TASK FAT']==1]),fill_value=0)),
 'NAB Zero':('VOL NAB ZERO',total(v,'Volume TT NAB ZERO')),
 'Volume RGB':('VOL RGB',total(v,'Volume TT RGB')),
 'Pure Gold':('AMBEV TRI',total(p,'COB STE PG E COR 600')),
@@ -40,6 +44,7 @@ metrics={
 rules={'Patos':{2:20,3:10,0:15,8:10,6:15,12:10,5:10,4:15,13:15},
 'Sousa':{0:10,3:10,8:10,2:15,1:10,4:15,9:15,6:15},
 'Segmentado':{4:15,8:10,1:15,10:25,11:20,7:15}}
+setores={}
 groups={k:[] for k in rules}
 for r in table('dSetores').dropna(subset=['GV','Setor']).itertuples():
     if r.GV in (4,5): league='Patos'
@@ -63,6 +68,8 @@ for r in table('dSetores').dropna(subset=['GV','Setor']).itertuples():
     if not str(r.Vendedor).strip() or any(x['goal']<=0 for x in items):
         raise ValueError(f'Confira vendedor e metas do setor {r.Setor}')
     groups[league].append(dict(name=str(r.Vendedor).strip(),sector=int(r.Setor),items=items,points=points,score=float(points+(actual/target if target else 0))))
+    setores[key]=groups[league][-1]
+agenda=oportunidades.construir(setores,clientes,b,selecao,g,c,a,f,portfolio)
 for league,rows in groups.items():
     rows.sort(key=lambda x:-x['score'])
     ranks={}
@@ -71,7 +78,7 @@ for league,rows in groups.items():
     print(league,len(rows),[r['points'] for r in rows],sum(x['goal']<=0 for r in rows for x in r['items']))
 if versao()[0]!=version:
     raise ValueError("Bases alteradas durante a leitura")
-data=dict(version=version,date=datetime.datetime.fromtimestamp(stamp).strftime('%d/%m/%Y às %H:%M'),groups=groups)
+data=dict(version=version,date=datetime.datetime.fromtimestamp(stamp).strftime('%d/%m/%Y às %H:%M'),groups=groups,agenda=agenda)
 
 destino=pathlib.Path('dados.js')
 referencia=pathlib.Path(sys.argv[2]) if len(sys.argv)==3 and sys.argv[1]=='--conferir' else destino
@@ -81,7 +88,7 @@ for liga,rows in groups.items():
         raise ValueError(f'Confira participantes em {liga}')
     if anterior and sorted(r['sector'] for r in rows)!=sorted(r['sector'] for r in anterior[liga]):
         raise ValueError(f'Setores divergentes em {liga}')
-conteudo='window.liga='+json.dumps(data,allow_nan=False)
+conteudo='window.liga='+json.dumps(data,allow_nan=False,separators=(',',':'))
 if '--conferir' in sys.argv:
     pathlib.Path('.tools/previa.js').write_text(conteudo,encoding='utf8')
     if anterior!=groups:

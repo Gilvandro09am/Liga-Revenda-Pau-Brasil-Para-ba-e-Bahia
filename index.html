@@ -40,17 +40,45 @@ td,th{padding:10px 6px}table{font-size:13px}
 .compact td:nth-child(2),.compact thead tr:first-child th:nth-child(2){display:none}
 .wide td:nth-child(3),.wide thead tr:first-child th:nth-child(3){position:sticky;left:0;max-width:114px;white-space:normal;min-width:100px}
 }
+.agendaBtn{background:#bbf684;color:#103825;padding:10px 14px;border-radius:9px;font-weight:700}
+#agenda{width:min(820px,96vw);height:90dvh;border:0;padding:0;border-radius:18px;color:#132f3a;background:#eef4f5}
+#agenda::backdrop{background:#031221bb}
+#agenda header{color:white;padding:18px;display:flex;align-items:center;justify-content:space-between}
+#agenda header button{font-size:24px;padding:8px}
+#agenda .filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px;background:white}
+#agenda label{font-size:12px;font-weight:700;min-width:0}
+#agenda select,#agenda input{display:block;background:#f0f5f7;color:#10283f;width:100%;border:1px solid #d6e1e6;padding:10px;margin:5px 0 0;border-radius:8px;font:14px system-ui}
+#resumo,#visitas{padding:0 16px 14px}
+#resumo{background:white}
+#agenda small{display:block;line-height:1.5;margin-top:5px}
+#agenda h3{font-size:15px;margin:16px 0 8px}
+#agenda article{background:white;border-radius:12px;padding:14px;margin:8px 0;overflow-wrap:anywhere}
+#agenda article div{border-top:1px solid #e3ebef;padding-top:8px;margin-top:8px;font-size:14px}
+#agenda article strong{color:#076953}
+#agenda .chips{display:flex;flex-wrap:wrap;gap:6px}
+#agenda .chips button{font-size:13px;padding:8px;border-radius:8px;background:#e5f2f5;color:#113b50}
+@media(max-width:540px){#agenda .filters label:nth-child(-n+2){grid-column:span 2}#agenda{height:96dvh}}
 </style>
 <header><div class="wrap"><div class="brand flex"><span><svg viewBox="0 0 40 40" fill="none" stroke="#ccfa82" stroke-width="3" stroke-linejoin="round"><path d="M10 5H30V15Q30 26 20 27Q10 26 10 15ZM10 9H3Q3 20 12 20M30 9H37Q37 20 28 20M20 27V34M12 35H28"/></svg>Liga Pau Brasil</span><a href="simulador.html">Simulador ↗</a></div>
 <h1>Dezembro 2026</h1><p id="stamp">Não foi possível carregar os dados.</p><nav></nav></div></header>
 
 <div class="board">
-<div class="toolbar"><h2 id="heading"></h2><button id="mode">Ver fichas</button>
+<div class="toolbar"><h2 id="heading"></h2><button class="agendaBtn" id="abrir">Oportunidades</button><button id="mode">Ver fichas</button>
 <select aria-label="Indicador" id="metric"></select>
 <input id="search" type="search" placeholder="Buscar vendedor ou setor" aria-label="Filtrar tabela"></div>
 <div id="panel"><div class="scroller" tabindex="0" aria-label="Resultados por vendedor"><table></table></div>
 <small id="note"></small></div></div>
 <main hidden><section><div class="pad"><div class="flex"><h2>Classificação</h2><small id="count"></small></div><input type="search" placeholder="Buscar vendedor ou setor" aria-label="Buscar vendedor ou setor"></div><div id="list"></div></section><aside></aside></main>
+<dialog id="agenda" aria-labelledby="agendaTitle">
+<header><h2 id="agendaTitle">Oportunidades</h2><button aria-label="Fechar" onclick="this.closest('dialog').close()">×</button></header>
+<div class="filters">
+<label>Vendedor e setor<select id="vendedor"></select></label>
+<label>Indicador<select id="indicador"></select></label>
+<label>Visita<select id="tipo"><option value="proxima">Próxima no cadastro</option><option value="registro">Registro BeesForce</option></select></label>
+<label>Dia de visita<select id="dia"></select></label>
+<label style="grid-column:span 2">Buscar PDV<input id="pdv" type="search" placeholder="Nome ou código do PDV"></label>
+</div>
+<div id="resumo"></div><div id="visitas"></div></dialog>
 <script src="dados.js"></script><script>
 const $=s=>document.querySelector(s),esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),fmt=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:2}),norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 // Ordem das tabelas de vendedores nos relatórios de dezembro.
@@ -90,12 +118,87 @@ function render(){
  const r=selected;
  if(!r){$('#list').innerHTML='<div class="empty">Nenhum resultado. Tente outro nome ou setor.</div>';$('aside').hidden=true;return}
  $('aside').hidden=false;
- $('aside').innerHTML=`<div class="hero pad"><button id="back">← Classificação</button><small>${r.rank}º em ${group} · Setor ${r.sector}</small><h2>${esc(r.name)}</h2><strong>${r.points}</strong> / ${r.items.reduce((a,i)=>a+i.w,0)} pontos</div><div class="pad"><h2>Desempenho por meta</h2>${r.items.map(i=>{
+ $('aside').innerHTML=`<div class="hero pad"><button id="back">← Classificação</button><small>${r.rank}º em ${group} · Setor ${r.sector}</small><h2>${esc(r.name)}</h2><strong>${r.points}</strong> / ${r.items.reduce((a,i)=>a+i.w,0)} pontos</div><div class="pad"><button class="agendaBtn" id="agendaFicha">Oportunidades por PDV</button><h2 style="margin-top:15px">Desempenho por meta</h2>${r.items.map(i=>{
  const [meta,real,,atingimento]=valores(i),pct=i.value/i.goal*100,unit=n=>i.name==='Aderência'?fmt(n*100)+'%':fmt(n);
  return `<div class="metric ${i.won?'won':''}"><div class="line"><b>${titulo(i)}</b><span>${i.won?'✓ +':''}${i.w} pts</span></div><div class="track"><div style="width:${Math.min(pct,100)}%"></div></div><div class="line"><small>Meta ${meta} · Real ${real} · ${atingimento}</small><small class="${i.won?'good':''}">${i.won?'Atingida':'Falta '+(i.name==='Aderência'?fmt((i.goal-i.value)*100)+' p.p.':unit(i.goal-i.value))}</small></div></div>`
  }).join('')}<p class="sub">Cada meta atingida vale o peso integral. Para classificar, a liga soma aos pontos o atingimento de ${group==='Patos'?'VendeBees dividido por 1.000':'Marketplace em valor decimal'}.</p></div>`;
+ $('#agendaFicha').onclick=()=>abrirAgenda(r);
  $('#back').onclick=()=>{home();$('#list [aria-pressed=true]').focus()};
 }
+
+function abrirAgenda(r,indicador=''){
+ const rows=liga.groups[group];
+ $('#agendaTitle').textContent='Oportunidades · '+group;
+ $('#vendedor').replaceChildren(...rows.map(v=>new Option(v.sector+' · '+v.name,v.sector)));
+ $('#vendedor').value=r.sector;
+ $('#indicador').replaceChildren(new Option('Todos os indicadores',''),...r.items.map(i=>new Option(titulo(i),i.name)));
+ $('#indicador').value=indicador;
+ $('#tipo').value='proxima';$('#pdv').value='';
+ listarAgenda(true);
+ $('#agenda').showModal();$('#agenda').scrollTop=0;
+}
+const detalhePDV=['Marketplace','Task NAB','SKU/PDV','Score 5 TT','Aderência','Giro','SKU Cooler'];
+const dataVisita=d=>d==='?'?'Sem data':new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'});
+function listarAgenda(reset){
+ const r=liga.groups[group].find(v=>String(v.sector)===$('#vendedor').value);
+ const filtro=$('#indicador').value, registro=$('#tipo').value==='registro';
+ const busca=norm($('#pdv').value.trim()), dias=new Map();
+ const itens=r.items.filter(i=>!filtro||i.name===filtro);
+ const nomes=new Map(itens.map(i=>[i.name,titulo(i)]));
+ const resumo=$('#resumo'),lista=$('#visitas');
+ resumo.replaceChildren();lista.replaceChildren();
+ const chips=document.createElement('div');chips.className='chips';resumo.append(chips);
+ for(const i of itens){
+  const btn=document.createElement('button'),ad=i.name==='Aderência';
+  const [meta,real]=valores(i);
+  const gap=(i.goal-i.value)*(ad?100:1);
+  const falta=i.won?'✓ Atingida':'Faltam '+(gap<0.005?'< 0,01':fmt(gap))+(ad?' p.p.':'');
+  btn.textContent=titulo(i)+' · '+falta+(filtro?' · Meta '+meta+' · Real '+real+' · '+i.w+' pts':'');
+  btn.onclick=()=>{$('#indicador').value=filtro?'':i.name;listarAgenda(true)};
+  chips.append(btn);
+ }
+ const agregados=itens.filter(i=>!detalhePDV.includes(i.name)).map(titulo);
+ if(agregados.length)resumo.insertAdjacentHTML('beforeend','<small>Somente totais do setor, sem identificação de PDV — '+agregados.join(', ')+'.</small>');
+ for(const [cod,p] of Object.entries(liga.agenda?.[r.sector]||{})){
+  if(!norm(cod+' '+p.nome).includes(busca))continue;
+  const ultimas=new Map();
+  if(!registro)for(const t of p.tarefas){
+   if(t[3])continue;
+   const chave=JSON.stringify([t[0],t[1].trim()]);
+   if(!ultimas.has(chave)||ultimas.get(chave)[2]<t[2])ultimas.set(chave,t);
+  }
+  for(const [nome,tarefa,dia] of registro?p.tarefas:ultimas.values()){
+   if(!nomes.has(nome)||(registro&&!dia))continue;
+   const data=(registro?dia:p.proxima)||'?';
+   if(!dias.has(data))dias.set(data,new Map());
+   const mapa=dias.get(data);
+   if(!mapa.has(cod))mapa.set(cod,{p,linhas:[]});
+   mapa.get(cod).linhas.push('<div><strong>'+nomes.get(nome)+'</strong> · '+esc(tarefa)+(dia?' <small>Registro BeesForce · '+dataVisita(dia)+'</small>':'')+'</div>');
+  }
+ }
+ const datas=[...dias.keys()].sort();
+ const anterior=$('#dia').value;
+ $('#dia').replaceChildren(new Option('Todos os dias',''),...datas.map(d=>new Option(dataVisita(d)+' · '+dias.get(d).size+' PDVs',d)));
+ if(!reset&&dias.has(anterior))$('#dia').value=anterior;
+ const dia=$('#dia').value;
+ resumo.insertAdjacentHTML('beforeend','<small>'+(registro?'Tarefas BeesForce abertas na data registrada. Uma tarefa pode aparecer em várias visitas.':'Próxima visita conforme cadastro. Tarefas iguais mostram o último registro em aberto e podem já ter sido concluídas. Confirme no BeesForce.')+' As pendências não garantem pontos.</small>');
+ if(!datas.length)lista.innerHTML='<h3>'+(!liga.agenda?'Aguardando atualização das bases.':registro?'Nenhuma tarefa BeesForce com data neste filtro.':'Nenhum PDV com pendência identificada neste filtro.')+'</h3>';
+ for(const d of datas){
+  if(dia&&dia!==d)continue;
+  const mapa=dias.get(d);
+  const cards=[...mapa].sort((a,b)=>a[1].p.nome.localeCompare(b[1].p.nome,'pt-BR')).map(([cod,{p,linhas}])=>
+   '<article><b>'+esc(p.nome)+'</b><small>PDV '+esc(cod)+' · '+esc(p.rota||'Rota não informada')+(registro?' · Próxima no cadastro '+dataVisita(p.proxima||'?'):'')+'</small>'+linhas.join('')+'</article>');
+  lista.insertAdjacentHTML('beforeend','<h3>'+dataVisita(d)+' · '+mapa.size+' PDVs</h3>'+cards.join(''));
+ }
+}
+$('#abrir').onclick=()=>{
+ const i=Number($('#metric').value);
+ const r=$('main').hidden?(liga.groups[group].find(v=>norm(v.name+' '+v.sector).includes(norm($('#search').value.trim())))||liga.groups[group][0]):selected||liga.groups[group][0];
+ abrirAgenda(r,$('main').hidden&&i>=0?r.items[i].name:'');
+};
+for(const id of ['#vendedor','#indicador','#tipo'])$(id).onchange=()=>listarAgenda(true);
+$('#dia').onchange=()=>listarAgenda(false);
+$('#pdv').oninput=()=>listarAgenda(false);
 
 function mode(cards){
  home();$('main').hidden=!cards;$('#panel').hidden=cards;
@@ -140,4 +243,3 @@ $('#stamp').textContent='Última alteração nas bases · '+liga.date;
 choose('Patos');
 if(location.protocol==='http:')setInterval(async()=>{try{const rev=await (await fetch('/versao')).text();if(rev!==liga.version)location.reload()}catch{}},30000)
 </script></html>
-

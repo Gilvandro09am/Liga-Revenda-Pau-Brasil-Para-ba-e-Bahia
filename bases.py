@@ -48,9 +48,11 @@ def tabela(nome):
         return df[~df.Setor.isin([991,992,997])]
     if nome=='dClientes':
         df=pd.read_csv(ARQUIVOS[nome],sep=';',encoding='cp1252',quoting=3,
-                       usecols=['Filial','Cód PDV','Setor VDE'])
+                       usecols=['Filial','Cód PDV','Setor VDE','Nome Fantasia','Dia de Visita do VDE','Data da Prox Visita VDE'])
         rev=df.Filial.map(FILIAIS)
-        return pd.DataFrame({'idPDV':chave(rev,df['Cód PDV']),'idSetor':chave(rev,df['Setor VDE'])}).dropna(subset=['idPDV']).drop_duplicates('idPDV')
+        proxima=pd.to_datetime(df['Data da Prox Visita VDE'],format='%d/%m/%Y',errors='coerce')
+        return pd.DataFrame({'nome':df['Nome Fantasia'],'rota':df['Dia de Visita do VDE'],
+                             'proxima':proxima.dt.strftime('%Y-%m-%d'),'idPDV':chave(rev,df['Cód PDV']),'idSetor':chave(rev,df['Setor VDE'])}).dropna(subset=['idPDV']).drop_duplicates('idPDV')
     if nome=='fBeesForce':
         df=pd.concat([excel(p) for p in BEES],ignore_index=True)
         df['idPdv']=chave(df.Unb.map(UNB),df.Pdv)

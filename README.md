@@ -12,6 +12,10 @@ As versões anteriores de `dados.js` ficam em `historico/202612`. A pasta conté
 
 ## Conferência
 
+Em **Oportunidades**, escolha vendedor, indicador e dia. **Registro BeesForce** usa a data da tarefa aberta na exportação. **Próxima no cadastro** agrupa por data prevista de visita e reúne textos iguais por PDV e indicador. Uma conclusão identificada no mesmo dia ou depois retira a sugestão anterior da rota. Confira a disponibilidade no BeesForce antes da visita.
+
+SKU/PDV, Task MKT, Task NAB, Giro, SKU Cooler, Aderência e Score 5 têm detalhes por cliente. Os demais indicadores usam totais do setor. Os nomes, dias e tarefas ficam no arquivo local de dados e nas cópias de histórico. Não publique esses arquivos.
+
 - `python direto.py --conferir dados.js` compara as bases atuais com a publicação local e salva uma prévia em `.tools/previa.js`. Mudanças nas bases podem gerar diferenças legítimas.
 - `python validar.py` verifica as rotas, os pesos, os pontos e as posições da publicação local.
 - `python direto.py` força uma atualização. Evite executar ao mesmo tempo que o servidor.

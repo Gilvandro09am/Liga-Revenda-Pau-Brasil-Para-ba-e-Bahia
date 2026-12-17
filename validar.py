@@ -9,10 +9,21 @@ for route,status in [('/',200),('/dados.js',200),('/versao',200),('/temporada.pb
     assert res.status==status
     content=res.read()
     if route=='/dados.js':
-        groups=s.json.loads(content.split(b'=',1)[1])['groups']
+        dados=s.json.loads(content.split(b'=',1)[1])
+        groups=dados['groups']
+        agenda=dados['agenda']
+        assert len(agenda)==sum(map(len,groups.values()))
         for rows,n,total in zip(groups.values(),[15,17,11],[120,100,100]):
             assert len(rows)==n
             for r in rows:
+                indicadores={i['name'] for i in r['items']}
+                for codigo,cliente in agenda[str(r['sector'])].items():
+                    assert codigo.isdigit() and cliente['nome'] and cliente['tarefas']
+                    for nome,texto,dia,historico in cliente['tarefas']:
+                        assert nome in indicadores and texto and isinstance(historico,bool)
+                        if dia:
+                            from datetime import date
+                            date.fromisoformat(dia)
                 assert sum(i['w'] for i in r['items'])==total
                 assert sum(i['w'] for i in r['items'] if i['value']>=i['goal']>0)==r['points']
                 assert r['rank']==1+len(set(x['score'] for x in rows if x['score']>r['score'])) if total==120 else r['rank']==1+sum(x['score']>r['score'] for x in rows)

@@ -1,0 +1,66 @@
+﻿"""Detalhes locais de visitas. Não alteram a classificação."""
+from metas import pd
+
+
+def filtros(b):
+    return {
+        'Marketplace': b['Cluster Primário'].eq('Marketplace'),
+        'Task NAB': b.Categoria.str.contains('NAB', case=False, na=False) &
+                    b['Cluster Primário'].str.contains('Desenvolvimento de Portfólio', case=False, na=False),
+        'SKU/PDV': b['Cluster Secundário'].eq('SKU/PDV') &
+                   b['Texto da Tarefa'].str.contains('SKUs distintos de (?:CERVEJA|NAB|MATCH|MARKETPLACE)', case=False, na=False)
+    }
+
+
+def construir(setores, clientes, bees, filtros_bees, giro, cooler, aderencia, score, portfolio):
+    cadastro = clientes.set_index('idPDV')
+    agenda = {str(r['sector']): {} for r in setores.values()}
+    permitidos = {k:{i['name'] for i in r['items']} for k,r in setores.items()}
+
+    def incluir(k, codigo, indicador, tarefa, dia='', nome='', visita='', historico=False):
+        if indicador not in permitidos.get(k, ()) or pd.isna(codigo):
+            return
+        codigo = str(int(codigo))
+        chave = k.split('_')[0]+'_'+codigo
+        pdvs = agenda[str(setores[k]['sector'])]
+        if codigo not in pdvs:
+            cliente = cadastro.loc[chave] if chave in cadastro.index else {}
+            if cliente.get('idSetor') != k:
+                cliente = {}
+            def texto(x):
+                return '' if pd.isna(x) else str(x).strip()
+            pdvs[codigo] = dict(nome=texto(cliente.get('nome')) or texto(nome) or 'Nome indisponível',
+                                proxima=texto(cliente.get('proxima')), rota=texto(cliente.get('rota')) or texto(visita),
+                                tarefas=[])
+        pdvs[codigo]['tarefas'].append([indicador, tarefa, dia, bool(historico)])
+
+    for nome, mascara in filtros_bees.items():
+        base = bees[mascara & bees.idSetor.isin(setores)].copy()
+        base['texto'] = base['Texto da Tarefa'].fillna(nome).str.strip()
+        # Uma ocorrência concluída depois da visita retira a sugestão da próxima rota.
+        fechada = base.Completa.gt(0) | base.Validada.gt(0)
+        ultima = base['Data Visita'].where(fechada).groupby([base.idPdv,base.texto]).transform('max')
+        base['historico'] = base['Data Visita'].le(ultima)
+        aberto = base[base.Validada.eq(0) & base.Completa.eq(0) & base['Effectiveness Result'].eq('OPEN')].copy()
+        aberto['dia'] = pd.to_datetime(aberto['Data Visita'],errors='coerce').dt.strftime('%Y-%m-%d').fillna('')
+        for k,pdv,tarefa,dia,h in aberto[['idSetor','Pdv','texto','dia','historico']].itertuples(index=False,name=None):
+            incluir(k,pdv,nome,tarefa,dia,historico=h)
+
+    for _,r in giro[giro.Categoria.isin(['SOPI','VISA']) & giro['Quantidade de Giro OK'].eq(0)].iterrows():
+        incluir(r.idSetor,r.PDV,'Giro','Giro pendente · '+str(r.Categoria),nome=r['Razão'],visita=r['Frequência visita'])
+    for _,r in cooler[cooler['SKU >= 10'].eq(0)].iterrows():
+        qtd=r['Quantidade SKUs']
+        detalhe=f'{int(qtd)} de 10 SKUs' if pd.notna(qtd) else 'Conferir 10 SKUs'
+        incluir(r.idSetor,r.PDV,'SKU Cooler',detalhe,nome=r['Razão'],visita=r['Frequência visita'])
+    for _,r in aderencia[aderencia['PDV Aderido e Executado'].str.lower().eq('não')].iterrows():
+        falta=[rotulo for campo,rotulo in [('PDV Aderido','adesão'),('PDV Executado','execução')]
+               if str(r[campo]).lower()=='não']
+        incluir(r.idSetor,r.PDV,'Aderência','Verificar '+(' e '.join(falta) or 'política comercial'),
+                nome=r['Nome PDV'],visita=r['Frequência Visita'])
+    for _,r in score[score['TASK FAT'].eq(0) & score['POSSUI TASK'].eq('S')].iterrows():
+        incluir(r.idSetor,str(r['CHAVE PDV']).split('_')[-1],'Score 5 TT','Task de faturamento pendente',
+                nome=r['NOME PDV'],visita=r.VISITA)
+    for _,r in portfolio[portfolio.Column11.eq(0)].iterrows():
+        incluir(r.idSetor,str(r.Column7).split('_')[-1],'Score 5 TT','Portfólio ideal pendente',
+                nome=r.Column9,visita=r.Column10)
+    return agenda
