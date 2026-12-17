@@ -1,0 +1,41 @@
+﻿<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liga Pau Brasil | Simulador</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f2;color:#143e35;font:16px system-ui}main,header div{max-width:790px;margin:auto;padding:22px}header{background:#103b32;color:white;font-weight:800}header span{float:right;color:#cff390;font-size:14px}h1{letter-spacing:-1px;margin:12px 0 4px}p{margin:6px 0 22px;line-height:1.5}button{font:inherit;font-weight:600;color:inherit;border:0;background:transparent;padding:11px 14px;border-radius:9px;cursor:pointer}button[aria-pressed=true]{background:#143e35;color:white}section{background:white;border-radius:18px;overflow:hidden;margin:16px 0;box-shadow:0 4px 24px #163b3010}aside{background:#d9f59e;padding:20px}strong{font-size:32px}progress{display:block;width:100%;accent-color:#175644;margin-top:10px}label{display:flex;align-items:center;padding:15px;gap:12px;border-bottom:1px solid #edf1ee;cursor:pointer}input{accent-color:#175644;width:20px;height:20px}b{margin-left:auto;white-space:nowrap}label:has(:checked){background:#f4fbe8}small{display:block;margin:14px;line-height:1.5}@media(max-width:500px){main{padding:14px}button{padding:10px}body{font-size:14px}}
+</style>
+<header><div><a style="color:white" href="index.html">← Liga Pau Brasil</a> <span>SIMULAÇÃO</span></div></header>
+<main><h1>Simulador de pontos</h1><p>Escolha a liga e marque os indicadores que atingiram pelo menos 100% da meta.</p>
+<nav></nav><section><aside aria-live="polite"><strong></strong> pontos<progress></progress></aside><div id="lista"></div></section>
+<button id="todos">Marcar todos</button><button id="limpar">Limpar seleção</button>
+<small>Pesos da Liga de Dezembro • A simulação calcula apenas pontos. A classificação também considera os critérios de desempate.</small></main>
+<script>
+const regras={
+ Patos:{'SKU/PDV':20,'Score 5 TT':10,'Task Marketplace':15,'Oferta de pontos':10,'Cobertura Pure Gold':15,'Aderência':10,'Volume RGB':10,'NAB Zero':15,'SKU com cooler':15},
+ Sousa:{'Task Marketplace':10,'Score 5 TT':10,'Oferta de pontos':10,'SKU/PDV':15,'Task NAB':10,'NAB Zero':15,'Giro':15,'Cobertura Pure Gold':15},
+ Segmentado:{'NAB Zero':15,'Oferta de pontos':10,'Task NAB':15,'Loja Ideal':25,'Score independente':20,'Cobertura Pure Gold OW':15}
+};
+const $=s=>document.querySelector(s), estados={};
+function mostrar(nome){
+ const itens=Object.entries(regras[nome]), ativos=estados[nome]??=new Set();
+ for(const btn of document.querySelectorAll('nav button'))btn.setAttribute('aria-pressed',btn.textContent===nome);
+ $('#lista').innerHTML=itens.map(([k,v])=>`<label><input type="checkbox" ${ativos.has(k)?'checked':''}>${k}<b>+${v} pts</b></label>`).join('');
+ const total=itens.reduce((a,[,v])=>a+v,0);
+ function atualizar(){
+ let soma=0;
+ document.querySelectorAll('input').forEach((el,i)=>{
+ const [k,v]=itens[i];
+ if(el.checked){ativos.add(k);soma+=v}else ativos.delete(k);
+ });
+ $('strong').textContent=soma+' / '+total;
+ $('progress').max=total;$('progress').value=soma;
+ }
+ $('#lista').onchange=atualizar;
+ for(const id of ['todos','limpar'])$('#'+id).onclick=()=>{document.querySelectorAll('input').forEach(el=>el.checked=id==='todos');atualizar()};
+ atualizar();
+}
+for(const nome of Object.keys(regras)){
+ const btn=document.createElement('button');btn.textContent=nome;btn.onclick=()=>mostrar(nome);$('nav').append(btn);
+}
+mostrar('Patos');
+</script></html>
+

@@ -1,0 +1,10 @@
+.tools/
+__pycache__/
+*.pbix
+dados.js
+dados.tmp
+historico/
+config_local.py
+*.csv
+*.xlsx
+.env*

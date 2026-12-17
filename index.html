@@ -1,0 +1,122 @@
+﻿<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liga Pau Brasil • Dezembro 2026</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3f2;font:15px system-ui;color:#102f2c}header{background:#082f2d;color:white}main,.wrap{max-width:1180px;margin:auto;padding:0 4%}.flex,nav,.line,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.brand{height:78px;font-size:19px;font-weight:800;letter-spacing:-.6px}svg{width:35px;vertical-align:middle;margin-right:9px}a{color:#cbf585;font-size:14px;letter-spacing:0;text-decoration:none}h1{font-size:clamp(32px,5vw,54px);letter-spacing:-2px;margin:12px 0 6px}header p{color:#bdd0cd;margin:0 0 26px}button,input{font:inherit;cursor:pointer;border:0;color:inherit;background:none}nav{justify-content:start;gap:24px}nav button{padding:14px 2px;border-bottom:4px solid transparent;font-weight:600}nav button[aria-pressed=true]{border-color:#c3fa76;color:#c3fa76}main{display:grid;grid-template-columns:1.1fr 1fr;gap:22px;align-items:start;margin:26px auto}section,aside{background:white;border-radius:18px;overflow:hidden;border:1px solid #dce6e2}aside{position:sticky;top:14px}.pad{padding:21px}h2{margin:0;font-size:21px;letter-spacing:-.6px}small,.sub{color:#56706c;font-size:13px}input{width:100%;background:#f2f6f5;margin-top:16px;border-radius:9px;padding:12px;cursor:text}.row{width:100%;padding:15px 18px;border-top:1px solid #edf1f0;text-align:left}.row:hover{background:#f6faf9}.row[aria-pressed=true]{background:#e0f6e7;box-shadow:inset 4px 0 #158057}.name{flex:1}.name small{display:block;margin-top:4px}.rank{width:34px;font-weight:750;text-align:center}.top{background:#ffe9a2;border-radius:10px;padding:7px 0}.points{font-weight:800;font-size:18px}.hero{background:linear-gradient(115deg,#104d43,#096352);color:white}.hero small{color:#d1ebe4}.hero strong{font-size:33px;color:#d1ff93}.hero h2{margin:7px 0}.metric{margin-top:19px}.track{height:7px;border-radius:5px;background:#e6eceb;margin:8px 0 5px;overflow:hidden}.track div{height:100%;background:#65afa1}.won .track div{background:#098553}.won b,.good{color:#087348}.line{font-size:14px}.sub{line-height:1.55;margin:18px 0 0}#back{display:none}.empty{padding:20px}#stamp{font-size:13px}body{padding-bottom:32px}
+@media(max-width:800px){main{display:block}aside{display:none;position:static}body.detail aside, #back{display:block}body.detail section{display:none}#back{margin-bottom:15px;padding:0}.brand{height:62px}.pad{padding:17px}nav{gap:18px}.row{padding:14px 10px}header p{margin-bottom:10px}}
+
+body{background:#10283f;color:#f4f8ff}
+header{background:#0a2035;border-bottom:1px solid #29506a}
+.wrap,.board{max-width:1900px;padding:0 3%;margin:auto}
+.brand{height:58px}h1{font-size:30px;letter-spacing:-1px;margin:0 0 6px}header p{margin-bottom:6px}
+nav button[aria-pressed=true],a{color:#79dfff;border-color:#79dfff}
+main{color:#102f2c}
+.board{margin-top:24px}
+.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.toolbar h2{margin-right:auto}
+select,.toolbar input,#mode{font:inherit;background:#081b2c;color:white;border:1px solid #48708d;border-radius:8px;padding:10px;margin:0;width:auto;max-width:100%;cursor:pointer}
+#mode{background:#174563}
+.scroller{overflow:auto;max-height:70vh;border:1px solid #30536b;border-radius:10px;scrollbar-color:#5687a7 #071b2c}
+table{border-spacing:0;width:100%;white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums;text-align:right}
+th,td{padding:11px 10px;background:#071b2c;border-bottom:1px solid #183649}
+thead{position:sticky;top:0;z-index:4}
+th{background:#173952;text-align:center}
+th[colspan]{border-left:1px solid #5689a7;color:#98e5ff}
+td:nth-child(4n+5){border-left:1px solid #31566f}
+tbody tr:nth-child(even) td{background:#0b2236}
+tbody tr:hover td{background:#17405c}
+td:first-child{text-align:center;color:#06192c;font-weight:800}
+td:nth-child(3){text-align:left;font-weight:600}
+td button{padding:0;text-align:left}
+td button:hover{text-decoration:underline}
+.board small{color:#b8ccda;display:block;margin:12px 0;line-height:1.6}
+[hidden]{display:none!important}
+@media(min-width:801px){
+tbody td:nth-child(3),thead tr:first-child th:nth-child(3){position:sticky;left:0;z-index:2;box-shadow:2px 0 #30536b}
+}
+@media(max-width:800px){
+.toolbar{gap:8px}.toolbar h2{font-size:18px}.toolbar input,select{width:100%}
+td,th{padding:10px 6px}table{font-size:13px}
+.compact td:nth-child(3){white-space:normal;min-width:88px}
+.compact td:nth-child(2),.compact th:nth-child(2){display:none}
+.wide td:nth-child(3),.wide thead tr:first-child th:nth-child(3){position:sticky;left:0;max-width:114px;white-space:normal;min-width:100px}
+}
+</style>
+<header><div class="wrap"><div class="brand flex"><span><svg viewBox="0 0 40 40" fill="none" stroke="#ccfa82" stroke-width="3" stroke-linejoin="round"><path d="M10 5H30V15Q30 26 20 27Q10 26 10 15ZM10 9H3Q3 20 12 20M30 9H37Q37 20 28 20M20 27V34M12 35H28"/></svg>Liga Pau Brasil</span><a href="simulador.html">Simulador ↗</a></div>
+<h1>Dezembro 2026</h1><p id="stamp">Não foi possível carregar os dados.</p><nav></nav></div></header>
+
+<div class="board">
+<div class="toolbar"><h2 id="heading"></h2><button id="mode">Ver fichas</button>
+<select aria-label="Indicador" id="metric"></select>
+<input id="search" type="search" placeholder="Buscar vendedor ou setor" aria-label="Filtrar tabela"></div>
+<div id="panel"><div class="scroller" tabindex="0" aria-label="Resultados por vendedor"><table></table></div>
+<small id="note"></small></div></div>
+<main hidden><section><div class="pad"><div class="flex"><h2>Classificação</h2><small id="count"></small></div><input type="search" placeholder="Buscar vendedor ou setor" aria-label="Buscar vendedor ou setor"></div><div id="list"></div></section><aside></aside></main>
+<script src="dados.js"></script><script>
+const $=s=>document.querySelector(s),esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),fmt=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:2}),norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+let group,selected;
+function home(){document.body.classList.remove('detail')}
+function render(){
+ const rows=liga.groups[group],q=norm($('main input').value.trim()),filtered=rows.filter(r=>norm(r.name+' '+r.sector).includes(q));
+ $('#count').textContent=filtered.length+' de '+rows.length+' setores';
+ if(!filtered.includes(selected))selected=filtered[0];
+ $('#list').replaceChildren();
+ for(const r of filtered){
+ const btn=document.createElement('button');btn.className='row';btn.setAttribute('aria-pressed',r===selected);
+ btn.innerHTML=`<span class="rank ${r.rank<=3?'top':''}">${r.rank}º</span><span class="name"><b>${esc(r.name)}</b><small>Setor ${r.sector} · ${r.items.filter(i=>i.won).length}/${r.items.length} metas</small></span><span class="points">${r.points} <small>pts</small></span> ›`;
+ btn.onclick=()=>{selected=r;render();if(matchMedia('(max-width:800px)').matches){document.body.classList.add('detail');scrollTo(0,0);$('#back').focus()}else $('#list [aria-pressed=true]').focus({preventScroll:true})};
+ $('#list').append(btn);
+ }
+ const r=selected;
+ if(!r){$('#list').innerHTML='<div class="empty">Nenhum resultado. Tente outro nome ou setor.</div>';$('aside').hidden=true;return}
+ $('aside').hidden=false;
+ $('aside').innerHTML=`<div class="hero pad"><button id="back">← Classificação</button><small>${r.rank}º em ${group} · Setor ${r.sector}</small><h2>${esc(r.name)}</h2><strong>${r.points}</strong> / ${r.items.reduce((a,i)=>a+i.w,0)} pontos</div><div class="pad"><h2>Desempenho por meta</h2>${r.items.map(i=>{
+ const pct=i.value/i.goal*100,unit=n=>i.name==='Aderência'?fmt(n*100)+'%':fmt(n);
+ return `<div class="metric ${i.won?'won':''}"><div class="line"><b>${i.name}</b><span>${i.won?'✓ +':''}${i.w} pts</span></div><div class="track"><div style="width:${Math.min(pct,100)}%"></div></div><div class="line"><small>${unit(i.value)} / ${unit(i.goal)} · ${fmt(pct)}%</small><small class="${i.won?'good':''}">${i.won?'Atingida':'Falta '+(i.name==='Aderência'?fmt((i.goal-i.value)*100)+' p.p.':unit(i.goal-i.value))}</small></div></div>`
+ }).join('')}<p class="sub">Cada meta atingida vale o peso integral. Para classificar, a liga soma aos pontos o atingimento de ${group==='Patos'?'VendeBees dividido por 1.000':'Marketplace em valor decimal'}.</p></div>`;
+ $('#back').onclick=()=>{home();$('#list [aria-pressed=true]').focus()};
+}
+
+function mode(cards){
+ home();$('main').hidden=!cards;$('#panel').hidden=cards;
+ $('#metric').hidden=cards;$('#search').hidden=cards;
+ $('#mode').textContent=cards?'Voltar à tabela':'Ver fichas';
+}
+$('#mode').onclick=()=>mode($('main').hidden);
+function board(){
+ const rows=liga.groups[group], metric=Number($('#metric').value), all=metric===-1;
+ const items=rows[0].items.map((item,i)=>({...item,i})).filter(x=>all||x.i===metric);
+ const q=norm($('#search').value.trim());
+ const data=rows.filter(r=>norm(r.name+' '+r.sector).includes(q));
+ const table=$('table');
+ table.className=all?'wide':'compact';
+ table.innerHTML='<thead><tr>'+['Pos.','Setor','Vendedor','Pts'].map(t=>'<th rowspan="2">'+t+'</th>').join('')+
+ items.map(x=>`<th colspan="4">${x.name} · ${x.w} pts</th>`).join('')+'</tr><tr>'+
+ items.map(()=>'<th>Meta</th><th>Real</th><th>Gap</th><th>%</th>').join('')+'</tr></thead><tbody></tbody>';
+ const body=table.tBodies[0];
+ data.forEach(r=>{
+ const tr=body.insertRow();
+ tr.innerHTML=`<td style="background:hsl(${125*(1-(r.rank-1)/Math.max(1,rows.length-1))} 68% 67%)">${r.rank}º</td><td>${r.sector}</td><td><button>${esc(r.name)}</button></td><td><b>${r.points}</b></td>`+
+ items.map(({i})=>{
+ const x=r.items[i],pct=x.value/x.goal*100;
+ const unit=n=>x.name==='Aderência'?fmt(100*n)+'%':fmt(n);
+ return `<td>${unit(x.goal)}</td><td>${unit(x.value)}</td><td>${unit(x.value-x.goal)}</td><td style="font-weight:700;color:${x.won?'#72e7a2':pct>=50?'#ffda79':'#ff947e'}">${fmt(pct)}%</td>`
+ }).join('');
+ tr.querySelector('button').onclick=()=>{mode(true);$('main input').value='';selected=r;render();document.body.classList.add('detail');scrollTo(0,0)};
+ });
+ if(!data.length)body.insertRow().insertCell().outerHTML='<td style="color:white" colspan="40">Nenhum vendedor encontrado.</td>';
+ $('#note').textContent=data.length+' de '+rows.length+' setores · Posição e pontos da liga · Gap = realizado menos meta. Selecione um nome para abrir a ficha.';
+ $('.scroller').scrollTo(0,0);
+}
+$('#metric').onchange=board;$('#search').oninput=board;
+function choose(g){home();group=g;selected=null;
+ $('#heading').textContent='Liga '+(g==='Segmentado'?'OFF':'ON')+' · '+g;
+ $('#metric').innerHTML='<option value="-1">Todos os indicadores</option>'+liga.groups[g][0].items.map((x,i)=>`<option value="${i}">${x.name}</option>`).join('');
+ if(matchMedia('(max-width:800px)').matches)$('#metric').value='0';
+ $('#search').value='';mode(false);board();$('main input').value='';for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',b.textContent===g);render()}
+for(const g of Object.keys(liga.groups)){const b=document.createElement('button');b.textContent=g;b.onclick=()=>choose(g);$('nav').append(b)}
+$('main input').oninput=render;
+$('#stamp').textContent='Última alteração nas bases · '+liga.date;
+choose('Patos');
+if(location.protocol==='http:')setInterval(async()=>{try{const rev=await (await fetch('/versao')).text();if(rev!==liga.version)location.reload()}catch{}},30000)
+</script></html>
+
