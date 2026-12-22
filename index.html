@@ -118,14 +118,48 @@ function render(){
  const r=selected;
  if(!r){$('#list').innerHTML='<div class="empty">Nenhum resultado. Tente outro nome ou setor.</div>';$('aside').hidden=true;return}
  $('aside').hidden=false;
+ const rota= oportunidades(r,hojeLocal());
  $('aside').innerHTML=`<div class="hero pad"><button id="back">← Classificação</button><small>${r.rank}º em ${group} · Setor ${r.sector}</small><h2>${esc(r.name)}</h2><strong>${r.points}</strong> / ${r.items.reduce((a,i)=>a+i.w,0)} pontos</div><div class="pad"><button class="agendaBtn" id="agendaFicha">Oportunidades por PDV</button><h2 style="margin-top:15px">Desempenho por meta</h2>${r.items.map(i=>{
  const [meta,real,,atingimento]=valores(i),pct=i.value/i.goal*100,unit=n=>i.name==='Aderência'?fmt(n*100)+'%':fmt(n);
- return `<div class="metric ${i.won?'won':''}"><div class="line"><b>${titulo(i)}</b><span>${i.won?'✓ +':''}${i.w} pts</span></div><div class="track"><div style="width:${Math.min(pct,100)}%"></div></div><div class="line"><small>Meta ${meta} · Real ${real} · ${atingimento}</small><small class="${i.won?'good':''}">${i.won?'Atingida':'Falta '+(i.name==='Aderência'?fmt((i.goal-i.value)*100)+' p.p.':unit(i.goal-i.value))}</small></div></div>`
+ const top=priorizar(rota,i.name)[0];
+ const dica=!detalhePDV.includes(i.name)?'<small>Somente total do setor</small>':
+  `<button class="agendaBtn" data-kpi="${esc(i.name)}">Hoje · ${top?esc(top.p.nome)+' · '+esc(top.foco[0][1]):'Sem pendências na rota · Ver outras datas'}</button>`;
+ return `<div class="metric ${i.won?'won':''}"><div class="line"><b>${titulo(i)}</b><span>${i.won?'✓ +':''}${i.w} pts</span></div><div class="track"><div style="width:${Math.min(pct,100)}%"></div></div><div class="line"><small>Meta ${meta} · Real ${real} · ${atingimento}</small><small class="${i.won?'good':''}">${i.won?'Atingida':'Falta '+(i.name==='Aderência'?fmt((i.goal-i.value)*100)+' p.p.':unit(i.goal-i.value))}</small></div>${dica}</div>`
  }).join('')}<p class="sub">Cada meta atingida vale o peso integral. Para classificar, a liga soma aos pontos o atingimento de ${group==='Patos'?'VendeBees dividido por 1.000':'Marketplace em valor decimal'}.</p></div>`;
+ for(const btn of document.querySelectorAll('aside [data-kpi]'))btn.onclick=()=>abrirAgenda(r,btn.dataset.kpi);
  $('#agendaFicha').onclick=()=>abrirAgenda(r);
  $('#back').onclick=()=>{home();$('#list [aria-pressed=true]').focus()};
 }
 
+function hojeLocal(){
+ return new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'}).format(new Date());
+}
+function oportunidades(r,data){
+ const abertas=new Set(r.items.filter(i=>!i.won).map(i=>i.name));
+ const resultado=[];
+ for(const [cod,p] of Object.entries(liga.agenda?.[r.sector]||{})){
+  if(data && p.proxima!==data)continue;
+  const ultimas=new Map();
+  for(const t of p.tarefas){
+   if(t[3])continue;
+   const chave=JSON.stringify([t[0],t[1].trim()]);
+   if(!ultimas.has(chave)||ultimas.get(chave)[2]<t[2])ultimas.set(chave,t);
+  }
+  const tarefas=[...ultimas.values()];
+  const metas=new Set(tarefas.map(t=>t[0]).filter(k=>abertas.has(k)));
+  if(tarefas.length)resultado.push({cod,p,tarefas,metas});
+ }
+ return resultado;
+}
+function priorizar(rows,kpi){
+ return rows.map(row=>{
+  const foco=row.tarefas.filter(t=>!kpi||t[0]===kpi);
+  const skus=foco.map(t=>t[0]==='SKU Cooler'&&t[1].match(/^(\d+) de 10 SKUs/)).find(Boolean);
+  return {...row,foco,skus:skus?Number(skus[1]):-1};
+ }).filter(x=>x.foco.length).sort((a,b)=>
+  (kpi==='SKU Cooler'?b.skus-a.skus:0)||b.metas.size-a.metas.size||
+  b.foco.length-a.foco.length||a.p.nome.localeCompare(b.p.nome,'pt-BR'));
+}
 function abrirAgenda(r,indicador=''){
  const rows=liga.groups[group];
  $('#agendaTitle').textContent='Oportunidades · '+group;
@@ -159,35 +193,42 @@ function listarAgenda(reset){
  }
  const agregados=itens.filter(i=>!detalhePDV.includes(i.name)).map(titulo);
  if(agregados.length)resumo.insertAdjacentHTML('beforeend','<small>Somente totais do setor, sem identificação de PDV — '+agregados.join(', ')+'.</small>');
- for(const [cod,p] of Object.entries(liga.agenda?.[r.sector]||{})){
+ const hoje=hojeLocal();
+ const rows=registro?Object.entries(liga.agenda?.[r.sector]||{}).map(([cod,p])=>({cod,p,tarefas:p.tarefas})):
+  priorizar(oportunidades(r),filtro);
+ for(const {cod,p,tarefas,metas} of rows){
   if(!norm(cod+' '+p.nome).includes(busca))continue;
-  const ultimas=new Map();
-  if(!registro)for(const t of p.tarefas){
-   if(t[3])continue;
-   const chave=JSON.stringify([t[0],t[1].trim()]);
-   if(!ultimas.has(chave)||ultimas.get(chave)[2]<t[2])ultimas.set(chave,t);
-  }
-  for(const [nome,tarefa,dia] of registro?p.tarefas:ultimas.values()){
+  for(const [nome,tarefa,dia] of tarefas){
    if(!nomes.has(nome)||(registro&&!dia))continue;
    const data=(registro?dia:p.proxima)||'?';
    if(!dias.has(data))dias.set(data,new Map());
    const mapa=dias.get(data);
-   if(!mapa.has(cod))mapa.set(cod,{p,linhas:[]});
+   if(!mapa.has(cod))mapa.set(cod,{p,metas,linhas:[]});
    mapa.get(cod).linhas.push('<div><strong>'+nomes.get(nome)+'</strong> · '+esc(tarefa)+(dia?' <small>Registro BeesForce · '+dataVisita(dia)+'</small>':'')+'</div>');
   }
  }
+ const total=dias.size;
+ if(!registro&&!dias.has(hoje))dias.set(hoje,new Map());
  const datas=[...dias.keys()].sort();
  const anterior=$('#dia').value;
- $('#dia').replaceChildren(new Option('Todos os dias',''),...datas.map(d=>new Option(dataVisita(d)+' · '+dias.get(d).size+' PDVs',d)));
- if(!reset&&dias.has(anterior))$('#dia').value=anterior;
+ $('#dia').replaceChildren(new Option('Todos os dias',''),...datas.map(d=>new Option((d===hoje?'Hoje · ':'')+dataVisita(d)+' · '+dias.get(d).size+' PDVs',d)));
+ if(!registro)$('#dia').value=hoje;
+ if(!reset&&(!anterior||dias.has(anterior)))$('#dia').value=anterior;
  const dia=$('#dia').value;
  resumo.insertAdjacentHTML('beforeend','<small>'+(registro?'Tarefas BeesForce abertas na data registrada. Uma tarefa pode aparecer em várias visitas.':'Próxima visita conforme cadastro. Tarefas iguais mostram o último registro em aberto e podem já ter sido concluídas. Confirme no BeesForce.')+' As pendências não garantem pontos.</small>');
- if(!datas.length)lista.innerHTML='<h3>'+(!liga.agenda?'Aguardando atualização das bases.':registro?'Nenhuma tarefa BeesForce com data neste filtro.':'Nenhum PDV com pendência identificada neste filtro.')+'</h3>';
+ if(!registro&&total)resumo.insertAdjacentHTML('beforeend','<small>Prioridade por '+(filtro==='SKU Cooler'?'proximidade de 10 SKUs, ':'')+'número de metas em aberto no PDV e quantidade de tarefas no filtro.</small>');
+ if(!total)lista.innerHTML='<h3>'+(!liga.agenda?'Aguardando atualização das bases.':registro?'Nenhuma tarefa BeesForce com data neste filtro.':'Nenhum PDV com pendência identificada neste filtro.')+'</h3>';
  for(const d of datas){
   if(dia&&dia!==d)continue;
   const mapa=dias.get(d);
-  const cards=[...mapa].sort((a,b)=>a[1].p.nome.localeCompare(b[1].p.nome,'pt-BR')).map(([cod,{p,linhas}])=>
-   '<article><b>'+esc(p.nome)+'</b><small>PDV '+esc(cod)+' · '+esc(p.rota||'Rota não informada')+(registro?' · Próxima no cadastro '+dataVisita(p.proxima||'?'):'')+'</small>'+linhas.join('')+'</article>');
+  if(!mapa.size){
+   if(total&&dia)lista.innerHTML='<h3>Sem pendências para hoje neste filtro. Consulte os outros dias de visita.</h3>';
+   continue;
+  }
+  const visitas=[...mapa];
+  if(registro)visitas.sort((a,b)=>a[1].p.nome.localeCompare(b[1].p.nome,'pt-BR'));
+  const cards=visitas.map(([cod,{p,metas,linhas}],idx)=>
+   '<article><b>'+(registro?'':(idx+1)+'º · ')+esc(p.nome)+'</b><small>PDV '+esc(cod)+' · '+esc(p.rota||'Rota não informada')+(registro?' · Próxima no cadastro '+dataVisita(p.proxima||'?'):'')+'</small>'+(metas?.size?'<small>Metas em aberto no PDV · '+esc([...metas].map(name=>titulo({name})).join(' · '))+'</small>':'')+linhas.join('')+'</article>');
   lista.insertAdjacentHTML('beforeend','<h3>'+dataVisita(d)+' · '+mapa.size+' PDVs</h3>'+cards.join(''));
  }
 }
@@ -223,8 +264,9 @@ function board(){
  items.map(({i})=>{
  const x=r.items[i],pct=x.value/x.goal*100;
  const [meta,real,gap,atingimento]=valores(x);
- return `<td>${meta}</td><td>${real}</td><td>${gap}</td><td style="font-weight:700;color:${x.won?'#72e7a2':pct>=50?'#ffda79':'#ff947e'}">${atingimento}</td>`
+ return `<td>${meta}</td><td>${real}</td><td>${gap}</td><td style="font-weight:700;color:${x.won?'#72e7a2':pct>=50?'#ffda79':'#ff947e'}">${detalhePDV.includes(x.name)?`<button data-i="${i}" title="Ver oportunidades de hoje" style="color:inherit">${atingimento} ↗</button>`:atingimento}</td>`
  }).join('');
+ for(const btn of tr.querySelectorAll('[data-i]'))btn.onclick=()=>abrirAgenda(r,r.items[btn.dataset.i].name);
  tr.querySelector('button').onclick=()=>{mode(true);$('main input').value='';selected=r;render();document.body.classList.add('detail');scrollTo(0,0)};
  });
  if(!data.length)body.insertRow().insertCell().outerHTML='<td style="color:white" colspan="40">Nenhum vendedor encontrado.</td>';
