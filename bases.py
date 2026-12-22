@@ -27,7 +27,7 @@ for nome in ('dClientes','dSetores'):
 def versao():
     arquivos = [FONTE,*BEES,*ARQUIVOS.values()]
     estados = [(p.name,st.st_mtime_ns,st.st_size) for p in arquivos for st in [p.stat()]]
-    return hashlib.sha256(repr(estados).encode()).hexdigest(), max(e[1] for e in estados)/1e9
+    return hashlib.sha256(repr(('agenda-v2', estados)).encode()).hexdigest(), max(e[1] for e in estados)/1e9
 
 def chave(revenda, codigo):
     return revenda.astype('Int64').astype('string')+'_'+pd.to_numeric(codigo,errors='coerce').astype('Int64').astype('string')
@@ -62,6 +62,7 @@ def tabela(nome):
     aba='Planilha1' if nome in ('fVolumesNabZero','fCoberturaPureGold') else 'Export'
     df=excel(ARQUIVOS[nome],aba)
     if nome=='fPortifolioIdeal':
+        df.attrs['produtos']=list(df.columns)
         df.columns=[f'Column{i+1}' for i in range(len(df.columns))]
     rev=df[origem].map(UNB) if origem=='UNB' else df[origem].str.upper().map(NOMES)
     df['idSetor']=chave(rev,df[setor])

@@ -123,7 +123,7 @@ function render(){
  const [meta,real,,atingimento]=valores(i),pct=i.value/i.goal*100,unit=n=>i.name==='Aderência'?fmt(n*100)+'%':fmt(n);
  const top=priorizar(rota,i.name)[0];
  const dica=!detalhePDV.includes(i.name)?'<small>Somente total do setor</small>':
-  `<button class="agendaBtn" data-kpi="${esc(i.name)}">Hoje · ${top?esc(top.p.nome)+' · '+esc(top.foco[0][1]):'Sem pendências na rota · Ver outras datas'}</button>`;
+  `<button class="agendaBtn" data-kpi="${esc(i.name)}">Hoje · ${top?esc(top.p.nome)+' · '+esc([top.foco[0][4],top.foco[0][1]].filter(Boolean).join(' · ')):'Sem pendências na rota · Ver outras datas'}</button>`;
  return `<div class="metric ${i.won?'won':''}"><div class="line"><b>${titulo(i)}</b><span>${i.won?'✓ +':''}${i.w} pts</span></div><div class="track"><div style="width:${Math.min(pct,100)}%"></div></div><div class="line"><small>Meta ${meta} · Real ${real} · ${atingimento}</small><small class="${i.won?'good':''}">${i.won?'Atingida':'Falta '+(i.name==='Aderência'?fmt((i.goal-i.value)*100)+' p.p.':unit(i.goal-i.value))}</small></div>${dica}</div>`
  }).join('')}<p class="sub">Cada meta atingida vale o peso integral. Para classificar, a liga soma aos pontos o atingimento de ${group==='Patos'?'VendeBees dividido por 1.000':'Marketplace em valor decimal'}.</p></div>`;
  for(const btn of document.querySelectorAll('aside [data-kpi]'))btn.onclick=()=>abrirAgenda(r,btn.dataset.kpi);
@@ -145,19 +145,23 @@ function oportunidades(r,data){
    const chave=JSON.stringify([t[0],t[1].trim()]);
    if(!ultimas.has(chave)||ultimas.get(chave)[2]<t[2])ultimas.set(chave,t);
   }
-  const tarefas=[...ultimas.values()];
+  const tarefas=[...ultimas.values()].filter(t=>t[5]!==0);
   const metas=new Set(tarefas.map(t=>t[0]).filter(k=>abertas.has(k)));
   if(tarefas.length)resultado.push({cod,p,tarefas,metas});
  }
  return resultado;
 }
+const saldoTarefa=t=>t?.[5]??Infinity;
 function priorizar(rows,kpi){
  return rows.map(row=>{
   const foco=row.tarefas.filter(t=>!kpi||t[0]===kpi);
+  foco.sort((a,b)=>saldoTarefa(a)-saldoTarefa(b));
   const skus=foco.map(t=>t[0]==='SKU Cooler'&&t[1].match(/^(\d+) de 10 SKUs/)).find(Boolean);
   return {...row,foco,skus:skus?Number(skus[1]):-1};
  }).filter(x=>x.foco.length).sort((a,b)=>
-  (kpi==='SKU Cooler'?b.skus-a.skus:0)||b.metas.size-a.metas.size||
+  (kpi==='SKU Cooler'?b.skus-a.skus:0)||
+  Number(saldoTarefa(b.foco[0])===1)-Number(saldoTarefa(a.foco[0])===1)||
+  b.metas.size-a.metas.size||saldoTarefa(a.foco[0])-saldoTarefa(b.foco[0])||
   b.foco.length-a.foco.length||a.p.nome.localeCompare(b.p.nome,'pt-BR'));
 }
 function abrirAgenda(r,indicador=''){
@@ -198,13 +202,13 @@ function listarAgenda(reset){
   priorizar(oportunidades(r),filtro);
  for(const {cod,p,tarefas,metas} of rows){
   if(!norm(cod+' '+p.nome).includes(busca))continue;
-  for(const [nome,tarefa,dia] of tarefas){
+  for(const [nome,tarefa,dia,,detalhe,gap] of (registro?tarefas:[...tarefas].sort((a,b)=>saldoTarefa(a)-saldoTarefa(b)))){
    if(!nomes.has(nome)||(registro&&!dia))continue;
    const data=(registro?dia:p.proxima)||'?';
    if(!dias.has(data))dias.set(data,new Map());
    const mapa=dias.get(data);
    if(!mapa.has(cod))mapa.set(cod,{p,metas,linhas:[]});
-   mapa.get(cod).linhas.push('<div><strong>'+nomes.get(nome)+'</strong> · '+esc(tarefa)+(dia?' <small>Registro BeesForce · '+dataVisita(dia)+'</small>':'')+'</div>');
+   mapa.get(cod).linhas.push('<div><strong>'+nomes.get(nome)+'</strong> · '+(detalhe?'<b>'+esc(detalhe)+'</b> · ':'')+esc(tarefa)+(dia?' <small>Registro BeesForce · '+dataVisita(dia)+'</small>':'')+'</div>');
   }
  }
  const total=dias.size;
@@ -216,7 +220,7 @@ function listarAgenda(reset){
  if(!reset&&(!anterior||dias.has(anterior)))$('#dia').value=anterior;
  const dia=$('#dia').value;
  resumo.insertAdjacentHTML('beforeend','<small>'+(registro?'Tarefas BeesForce abertas na data registrada. Uma tarefa pode aparecer em várias visitas.':'Próxima visita conforme cadastro. Tarefas iguais mostram o último registro em aberto e podem já ter sido concluídas. Confirme no BeesForce.')+' As pendências não garantem pontos.</small>');
- if(!registro&&total)resumo.insertAdjacentHTML('beforeend','<small>Prioridade por '+(filtro==='SKU Cooler'?'proximidade de 10 SKUs, ':'')+'número de metas em aberto no PDV e quantidade de tarefas no filtro.</small>');
+ if(!registro&&total)resumo.insertAdjacentHTML('beforeend','<small>Prioridade por '+(filtro==='SKU Cooler'?'proximidade de 10 SKUs, ':'')+'saldo de 1, metas em aberto e menor quantidade restante. No portfólio, escolha entre as opções. LN Zero conta em LN e as embalagens retornáveis contam em RGB.</small>');
  if(!total)lista.innerHTML='<h3>'+(!liga.agenda?'Aguardando atualização das bases.':registro?'Nenhuma tarefa BeesForce com data neste filtro.':'Nenhum PDV com pendência identificada neste filtro.')+'</h3>';
  for(const d of datas){
   if(dia&&dia!==d)continue;

@@ -1,4 +1,4 @@
-﻿import servidor as s
+import servidor as s
 from http.client import HTTPConnection
 server=s.ThreadingHTTPServer(('127.0.0.1',0),s.Handler)
 s.threading.Thread(target=server.serve_forever,daemon=True).start()
@@ -19,7 +19,8 @@ for route,status in [('/',200),('/dados.js',200),('/versao',200),('/temporada.pb
                 indicadores={i['name'] for i in r['items']}
                 for codigo,cliente in agenda[str(r['sector'])].items():
                     assert codigo.isdigit() and cliente['nome'] and cliente['tarefas']
-                    for nome,texto,dia,historico in cliente['tarefas']:
+                    for nome,texto,dia,historico,detalhe,gap in cliente['tarefas']:
+                        assert isinstance(detalhe,str) and (gap is None or gap >= 0)
                         assert nome in indicadores and texto and isinstance(historico,bool)
                         if dia:
                             from datetime import date
