@@ -21,13 +21,13 @@ class Handler(BaseHTTPRequestHandler):
         if path=='versao':
             data=version().encode()
             mime='text/plain'
-        elif path in ('','index.html','simulador.html','dados.js'):
+        elif path in ('','index.html','simulador.html','dados.js','img/pau-brasil.png'):
             data=pathlib.Path(path or 'index.html').read_bytes()
-            mime='application/javascript' if path.endswith('.js') else 'text/html'
+            mime={'.js':'application/javascript','.png':'image/png'}.get(pathlib.Path(path).suffix,'text/html')
         else:
             return self.send_error(404)
         self.send_response(200)
-        self.send_header('Content-Type',mime+'; charset=utf-8')
+        self.send_header('Content-Type',mime if mime=='image/png' else mime+'; charset=utf-8')
         self.send_header('Cache-Control','no-store')
         self.send_header('Content-Length',str(len(data)))
         self.end_headers()

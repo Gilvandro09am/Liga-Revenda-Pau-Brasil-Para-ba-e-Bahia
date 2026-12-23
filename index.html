@@ -41,37 +41,116 @@ td,th{padding:10px 6px}table{font-size:13px}
 .wide td:nth-child(3),.wide thead tr:first-child th:nth-child(3){position:sticky;left:0;max-width:114px;white-space:normal;min-width:100px}
 }
 .agendaBtn{background:#bbf684;color:#103825;padding:10px 14px;border-radius:9px;font-weight:700}
-#agenda{width:min(820px,96vw);height:90dvh;border:0;padding:0;border-radius:18px;color:#132f3a;background:#eef4f5}
-#agenda::backdrop{background:#031221bb}
-#agenda header{color:white;padding:18px;display:flex;align-items:center;justify-content:space-between}
-#agenda header button{font-size:24px;padding:8px}
-#agenda .filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px;background:white}
-#agenda label{font-size:12px;font-weight:700;min-width:0}
-#agenda select,#agenda input{display:block;background:#f0f5f7;color:#10283f;width:100%;border:1px solid #d6e1e6;padding:10px;margin:5px 0 0;border-radius:8px;font:14px system-ui}
-#resumo,#visitas{padding:0 16px 14px}
-#resumo{background:white}
-#agenda small{display:block;line-height:1.5;margin-top:5px}
-#agenda h3{font-size:15px;margin:16px 0 8px}
-#agenda article{background:white;border-radius:12px;padding:14px;margin:8px 0;overflow-wrap:anywhere}
-#agenda article div{border-top:1px solid #e3ebef;padding-top:8px;margin-top:8px;font-size:14px}
-#agenda summary{cursor:pointer;color:#076953;font-weight:700;margin-top:8px}
-#agenda details ul{padding-left:20px;line-height:1.6}
-#agenda article strong{color:#076953}
-#agenda .valores{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;border:0;padding:0}
-#agenda .valores span{background:#eef4f5;border-radius:8px;padding:8px;font-size:15px;border:0}
-#agenda .valores small{margin:0 0 2px;font-size:12px}
+/* Oportunidades · tema Embaixador (azul Pau Brasil, dourado e brasa) */
+#agenda{--navy:#0b1140;--royal:#2e3192;--royal2:#4655c4;--gold:#f7a81b;--gold2:#ffd27a;--ink:#141a3f;--muted:#5b6390;--mist:#eef0fa;--line:#e3e6f3;
+ width:min(1380px,98vw);height:95dvh;max-height:none;max-width:none;border:0;padding:0;border-radius:22px;color:var(--ink);overflow:hidden;
+ background:radial-gradient(1100px 380px at 50% -140px,#ff7a1a66,transparent 70%),radial-gradient(600px 260px at 90% -40px,#f7a81b38,transparent 70%),radial-gradient(500px 300px at 0 100%,#2e319255,transparent 70%),linear-gradient(180deg,#151c60 0,#0b1140 42%,#060a28 100%);
+ box-shadow:0 30px 90px #000c,0 0 0 1px #f7a81b66}
+#agenda[open]{animation:agEntra .28s ease-out}
+@keyframes agEntra{from{opacity:0;transform:translateY(14px) scale(.985)}}
+#agenda::backdrop{background:radial-gradient(circle at 50% -10%,#5a2a0a99,#030616ee 62%);backdrop-filter:blur(3px)}
+#agenda .ag-shell{display:flex;flex-direction:column;height:100%}
+#agenda .ag-top{position:relative;display:flex;align-items:center;gap:16px;padding:14px 22px;background:none;border-bottom:1px solid #f7a81b40;color:white}
+#agenda .ag-top::after{content:'';position:absolute;left:8%;right:8%;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+#agenda .ag-crest{width:62px;height:66px;flex:none;margin:0;filter:drop-shadow(0 4px 16px #f7a81b77)}
+#agenda .ag-title small{display:block;color:var(--gold2);letter-spacing:3px;text-transform:uppercase;font-size:11px;font-weight:800;margin:0}
+#agenda .ag-title h2{font-size:25px;letter-spacing:-.5px;margin:2px 0 0;color:white}
+#agenda .ag-title span{display:block;font-size:13px;color:#c9cff0;margin-top:2px}
+#agenda .ag-logo{height:48px;filter:brightness(0) invert(1);opacity:.9;padding-left:16px;border-left:1px solid #ffffff2e}
+#agenda .ag-stats{margin-left:auto;display:flex;gap:8px}
+#agenda .ag-stats div{background:#ffffff0f;border:1px solid #ffffff24;border-radius:14px;padding:6px 14px;text-align:center;min-width:86px}
+#agenda .ag-stats b{display:block;font-size:21px;color:var(--gold2);font-variant-numeric:tabular-nums}
+#agenda .ag-stats span{font-size:10px;color:#c9cff0;text-transform:uppercase;letter-spacing:1.4px}
+#agenda .ag-close{font-size:26px;line-height:1;width:44px;height:44px;flex:none;border-radius:50%;background:#ffffff14;color:white;border:1px solid #ffffff26}
+#agenda .ag-close:hover{background:var(--gold);color:var(--navy)}
+#agenda .ag-body{flex:1;min-height:0;display:grid;grid-template-columns:350px 1fr}
+#agenda .ag-side{overflow:auto;padding:18px;border-right:1px solid #ffffff14;background:#04082266;color:#e8ebff;scrollbar-color:#3a438f transparent}
+#agenda .ag-main{overflow:auto;padding:0 24px 40px;background-repeat:no-repeat;background-position:right 28px bottom 24px;background-size:260px;scrollbar-color:#3a438f transparent}
+#agenda .ag-side label{display:block;font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--gold2);margin:0 0 12px}
+#agenda .ag-side select,#agenda .ag-side input{display:block;width:100%;margin:6px 0 0;padding:11px 12px;border-radius:10px;border:1px solid #ffffff2b;background:#0e1552;color:white;font:14px system-ui;letter-spacing:0;text-transform:none;cursor:pointer}
+#agenda .ag-side input{cursor:text}
+#agenda .ag-side input::placeholder{color:#8e96c9}
+#agenda .ag-side :is(select,input):focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+#agenda .ag-sec{display:flex;align-items:center;gap:10px;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#aab2e6;margin:22px 0 10px}
+#agenda .ag-sec::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#ffffff30,transparent)}
+#agenda .kpi{display:block;width:100%;text-align:left;background:#ffffff0c;border:1px solid #ffffff1f;border-left:4px solid var(--c);border-radius:12px;padding:11px 13px;margin:0 0 8px;color:white;transition:border-color .15s,background .15s}
+#agenda .kpi:hover{border-color:var(--gold);border-left-color:var(--c);background:#ffffff14}
+#agenda .kpi[aria-pressed=true]{background:linear-gradient(135deg,#f7a81b30,#ffffff0c);border-color:var(--gold);border-left-color:var(--gold)}
+#agenda .kpi .l{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:700;font-size:14px}
+#agenda .kpi .pts{color:var(--gold2);font-size:12px;white-space:nowrap}
+#agenda .kpi .bar{display:block;height:6px;border-radius:4px;background:#ffffff1c;margin:8px 0 6px;overflow:hidden}
+#agenda .kpi .bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--royal2),#8f9bff)}
+#agenda .kpi.won .bar i{background:linear-gradient(90deg,var(--gold),var(--gold2))}
+#agenda .kpi small{display:flex;justify-content:space-between;gap:6px;color:#c3c9ef;font-size:12px;margin:0}
+#agenda .kpi .falta{color:#ffb25e;font-weight:700}
+#agenda .kpi.won .falta{color:var(--gold2)}
+#agenda .kpi .setor{display:block;color:#8e96c9;font-size:11px;margin-top:4px}
+#agenda .ag-note{display:block;font-size:12px;line-height:1.55;color:#b6bde8;background:#ffffff08;border-left:3px solid var(--gold);padding:8px 10px;border-radius:0 8px 8px 0;margin:8px 0 0}
+#agenda .ag-days{position:sticky;top:0;z-index:3;display:flex;gap:8px;overflow-x:auto;padding:16px 0 14px;margin:0 -4px;background:linear-gradient(#0c1245 82%,#0c124500);scrollbar-width:thin}
+#agenda .ag-days button{flex:none;padding:9px 14px;border-radius:999px;background:#ffffff10;border:1px solid #ffffff2b;color:#e6e9ff;font-size:13px;font-weight:600;white-space:nowrap}
+#agenda .ag-days button:hover{border-color:var(--gold)}
+#agenda .ag-days button b{color:var(--gold2);margin-left:6px}
+#agenda .ag-days button.hoje{border-color:#f7a81b99}
+#agenda .ag-days button[aria-pressed=true]{background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--navy);border-color:var(--gold);box-shadow:0 4px 18px #f7a81b55}
+#agenda .ag-days button[aria-pressed=true] b{color:var(--navy)}
+#agenda .ag-head{display:flex;align-items:center;gap:12px;color:white;font-size:17px;margin:18px 0 12px}
+#agenda .ag-head small{display:block;color:#aab2e6;font-size:12px;font-weight:500;margin:2px 0 0}
+#agenda .ag-head::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#f7a81b77,transparent)}
+#agenda .medal{flex:none;min-width:40px;height:40px;padding:0 8px;border-radius:20px;display:grid;place-items:center;background:radial-gradient(circle at 32% 28%,#fff1c9,var(--gold) 58%,#c27200);color:var(--navy);font-weight:900;font-size:15px;box-shadow:0 0 0 3px #f7a81b2e,0 6px 16px #0007}
+#agenda .medal.cal{background:radial-gradient(circle at 32% 28%,#8f9bff,var(--royal) 62%);color:white}
+#agenda .ag-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(440px,100%),1fr));gap:14px;align-items:start}
+#agenda .ag-card{background:white;border-radius:16px;padding:16px;box-shadow:0 12px 30px #00000059;border-top:4px solid var(--royal2);overflow-wrap:anywhere;margin:0}
+#agenda .ag-card.top3{border-top-color:var(--gold)}
+#agenda .ag-card-h{display:flex;gap:12px;align-items:flex-start}
+#agenda .ag-card-h b{font-size:16px;color:var(--ink);line-height:1.25}
+#agenda .ag-card-h small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+#agenda .ag-card-h .ag-when{margin-left:auto;flex:none;font-size:11px;font-weight:800;color:var(--royal);background:var(--mist);padding:4px 9px;border-radius:999px;white-space:nowrap}
+#agenda .ag-card-h .ag-when.hoje{background:#fff1d6;color:#8a4b00}
+#agenda .ag-rank{flex:none;width:34px;height:34px;border-radius:10px;background:var(--royal);color:white;display:grid;place-items:center;font-weight:800;font-size:14px}
+#agenda .top3 .ag-rank{background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--navy)}
+#agenda .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+#agenda .tag{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--mist);color:var(--royal)}
+#agenda .task{border-top:1px dashed #d5d9ec;margin-top:12px;padding-top:11px;font-size:14px;line-height:1.45}
+#agenda .ind{display:inline-block;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;padding:3px 8px;border-radius:6px;color:white;background:var(--c,#2e3192);margin:0 6px 4px 0;vertical-align:1px}
+#agenda .task .det{font-weight:800;color:var(--ink)}
+#agenda .task .txt{color:#4a5280}
+#agenda .task small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+#agenda summary{cursor:pointer;color:var(--royal);font-weight:700;margin-top:8px;font-size:13px}
+#agenda details ul{padding-left:20px;line-height:1.6;margin:6px 0 0;color:#333a66;font-size:13px}
+#agenda .valores{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px}
+#agenda .valores span{background:var(--mist);border-radius:10px;padding:8px 10px;font-size:15px;color:var(--ink)}
+#agenda .valores small{display:block;margin:0 0 2px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
 #agenda .valores .falta{background:#fff1d6;color:#7a4700}
-#agenda .cesta{background:#f6f9fa;border:1px solid #e3ebef;border-radius:8px;padding:8px 10px;margin-top:6px}
-#agenda .cesta.ok{background:#eaf8ef;border-color:#c5ead2}
-#agenda .cesta small{margin-top:3px}
-#agenda .colocar{color:#7a4700;font-weight:600}
-#agenda .pdvs{list-style:none;padding:0;margin:8px 0 0}
-#agenda .pdvs li{display:grid;grid-template-columns:70px 1fr auto;gap:8px;align-items:baseline;border-top:1px solid #e3ebef;padding:7px 0;font-size:14px}
-#agenda .pdvs li.hoje{background:#f1fbe6}
-#agenda .pdvs small{margin:0}
-#agenda .chips{display:flex;flex-wrap:wrap;gap:6px}
-#agenda .chips button{font-size:13px;padding:8px;border-radius:8px;background:#e5f2f5;color:#113b50}
-@media(max-width:540px){#agenda .filters label:nth-child(-n+2){grid-column:span 2}#agenda{height:96dvh}}
+#agenda .valores .falta small{color:#9a5c00}
+#agenda .cesta{background:#f6f7fc;border:1px solid var(--line);border-left:4px solid #f0a530;border-radius:10px;padding:8px 10px;margin-top:7px;font-size:13.5px}
+#agenda .cesta.ok{background:#f1fbf4;border-color:#cfeedb;border-left-color:#22a05a}
+#agenda .cesta small{display:block;margin-top:3px;color:#3d4470;font-size:12.5px}
+#agenda .colocar{color:#8a4b00!important;font-weight:700}
+#agenda .pdvs{list-style:none;padding:0;margin:10px 0 0}
+#agenda .pdvs li{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding:8px 6px;font-size:14px;border-radius:8px}
+#agenda .pdvs li.hoje{background:#fff7e6}
+#agenda .pdvs .cod{font-weight:800;color:var(--royal);font-variant-numeric:tabular-nums}
+#agenda .pdvs small{display:block;color:var(--muted);font-size:12px;margin:2px 0 0}
+#agenda .pdvs .quando{font-size:12px;font-weight:700;color:var(--muted);text-align:right;white-space:nowrap}
+#agenda .pdvs li.hoje .quando{color:#8a4b00}
+#agenda .ag-vazio{color:#dfe3ff;background:#ffffff0c;border:1px dashed #ffffff30;border-radius:14px;padding:24px;text-align:center;font-size:15px;margin-top:18px}
+@media(max-width:900px){
+ #agenda{width:100vw;height:100dvh;border-radius:0}
+ #agenda .ag-body{display:block;overflow:auto}
+ #agenda .ag-side,#agenda .ag-main{overflow:visible}
+ #agenda .ag-side{border-right:0;border-bottom:1px solid #ffffff14}
+ #agenda .ag-logo,#agenda .ag-title span{display:none}
+ #agenda .ag-top{flex-wrap:wrap;gap:10px;padding:12px 14px}
+ #agenda .ag-stats{order:3;width:100%;margin:0}
+ #agenda .ag-stats div{flex:1;min-width:0}
+ #agenda .ag-crest{width:44px;height:48px}
+ #agenda .ag-title h2{font-size:20px}
+ #agenda .ag-close{margin-left:auto}
+ #agenda .ag-main{padding:0 12px 30px}
+ #agenda .ag-filtros{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+ #agenda .kpis{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+ #agenda .kpis .kpi{flex:0 0 min(240px,72vw);margin:0;scroll-snap-align:start}
+}
 </style>
 <header><div class="wrap"><div class="brand flex"><span><svg viewBox="0 0 40 40" fill="none" stroke="#ccfa82" stroke-width="3" stroke-linejoin="round"><path d="M10 5H30V15Q30 26 20 27Q10 26 10 15ZM10 9H3Q3 20 12 20M30 9H37Q37 20 28 20M20 27V34M12 35H28"/></svg>Liga Pau Brasil</span><a href="simulador.html">Simulador ↗</a></div>
 <h1>Dezembro 2026</h1><p id="stamp">Não foi possível carregar os dados.</p><nav></nav></div></header>
@@ -84,15 +163,29 @@ td,th{padding:10px 6px}table{font-size:13px}
 <small id="note"></small></div></div>
 <main hidden><section><div class="pad"><div class="flex"><h2>Classificação</h2><small id="count"></small></div><input type="search" placeholder="Buscar vendedor ou setor" aria-label="Buscar vendedor ou setor"></div><div id="list"></div></section><aside></aside></main>
 <dialog id="agenda" aria-labelledby="agendaTitle">
-<header><h2 id="agendaTitle">Oportunidades</h2><button aria-label="Fechar" onclick="this.closest('dialog').close()">×</button></header>
-<div class="filters">
+<div class="ag-shell">
+<header class="ag-top">
+<span class="ag-crest" id="agCrest" aria-hidden="true"></span>
+<div class="ag-title"><small>Programa Embaixador</small><h2 id="agendaTitle">Oportunidades</h2><span id="agSub"></span></div>
+<img class="ag-logo" src="img/pau-brasil.png" alt="Pau Brasil Distribuidora Ambev">
+<div class="ag-stats" id="agStats"></div>
+<button class="ag-close" aria-label="Fechar" onclick="this.closest('dialog').close()">×</button>
+</header>
+<div class="ag-body">
+<div class="ag-side">
+<div class="ag-filtros">
 <label>Vendedor e setor<select id="vendedor"></select></label>
 <label>Indicador<select id="indicador"></select></label>
 <label>Visita<select id="tipo"><option value="proxima">Próxima no cadastro</option><option value="registro">Registro BeesForce</option></select></label>
-<label>Dia de visita<select id="dia"></select></label>
-<label style="grid-column:span 2">Buscar PDV<input id="pdv" type="search" placeholder="Nome ou código do PDV"></label>
+<label hidden>Dia de visita<select id="dia"></select></label>
+<label>Buscar PDV<input id="pdv" type="search" placeholder="Nome ou código do PDV"></label>
 </div>
-<div id="resumo"></div><div id="visitas"></div></dialog>
+<div id="resumo"></div>
+</div>
+<div class="ag-main" id="agMain"><div class="ag-days" id="agDias" role="group" aria-label="Dia de visita"></div><div id="visitas"></div></div>
+</div>
+</div>
+</dialog>
 <script src="dados.js"></script><script>
 const $=s=>document.querySelector(s),esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),fmt=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:2}),norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 // Ordem das tabelas de vendedores nos relatórios de dezembro.
@@ -180,6 +273,25 @@ function priorizar(rows,kpi){
   b.metas.size-a.metas.size||saldoTarefa(a.foco[0])-saldoTarefa(b.foco[0])||
   b.foco.length-a.foco.length||a.p.nome.localeCompare(b.p.nome,'pt-BR'));
 }
+// Brasão do programa Embaixador: escudo, louros, faixa e três estrelas.
+const BRASAO=(()=>{
+ const estrela=(x,y,r)=>'<path fill="#fff" d="'+[...Array(10)].map((_,i)=>{const a=Math.PI/5*i-Math.PI/2,k=i%2?r*.45:r;return (i?'L':'M')+(x+k*Math.cos(a)).toFixed(1)+' '+(y+k*Math.sin(a)).toFixed(1)}).join('')+'Z"/>';
+ const louro=lado=>[...Array(7)].map((_,i)=>{const a=(lado<0?205-i*13:-25+i*13)*Math.PI/180,x=100+44*Math.cos(a),y=84+44*Math.sin(a);
+  return '<ellipse cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" rx="3.4" ry="7.5" transform="rotate('+(a*180/Math.PI+(lado<0?-60:60)).toFixed(0)+' '+x.toFixed(1)+' '+y.toFixed(1)+')"/>'}).join('');
+ const asa=[...Array(6)].map((_,i)=>'<path d="M'+(60+i*3)+' '+(52+i*9)+'L'+(100+i*2)+' '+(58+i*8)+'L'+(100+i*2)+' '+(63+i*8)+'L'+(66+i*3)+' '+(59+i*9)+'Z"/>').join('');
+ return '<svg viewBox="0 0 200 212" xmlns="http://www.w3.org/2000/svg">'+
+  '<path d="M30 40 100 22l70 18v112l-70 40-70-40Z" fill="#2e3192" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>'+
+  '<path d="M44 50 100 36l56 14v56H44Z" fill="#d1d3d4"/>'+
+  '<g fill="#2e3192">'+louro(-1)+louro(1)+asa+'<path d="M104 46q30 2 34 20l-8 2 4 8-14 6 2 34-18-12Z"/><circle cx="124" cy="60" r="2.6" fill="#fff"/></g>'+
+  '<path d="M44 128h112v22l-56 30-56-30Z" fill="#f7a81b"/>'+estrela(70,144,8)+estrela(130,144,8)+estrela(100,163,9)+
+  '<path d="M6 100h26v30H6l10-15Z M194 100h-26v30h26l-10-15Z" fill="#2e3192" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>'+
+  '<rect x="22" y="96" width="156" height="34" rx="2" fill="#2e3192" stroke="#fff" stroke-width="3.5"/>'+
+  '<text x="100" y="120" text-anchor="middle" font-family="Arial Narrow,Arial,sans-serif" font-weight="700" font-size="19" letter-spacing="1" fill="#fff">EMBAIXADOR</text></svg>';
+})();
+$('#agCrest').innerHTML=BRASAO;
+$('#agMain').style.backgroundImage='url("data:image/svg+xml,'+encodeURIComponent(BRASAO.replace('<svg ','<svg opacity=".07" '))+'")';
+const corKPI={'Marketplace':'#3d4fd1','SKU/PDV':'#0f8f86','Score 5 TT':'#d9620b','SKU Cooler':'#0a7cc0','Aderência':'#8b3fd9','Task NAB':'#1d9a4a','Giro':'#d0244f'};
+const cor=name=>corKPI[name]||'#6b74b8';
 function abrirAgenda(r,indicador=''){
  const rows=liga.groups[group];
  $('#agendaTitle').textContent='Oportunidades · '+group;
@@ -189,10 +301,11 @@ function abrirAgenda(r,indicador=''){
  $('#indicador').value=indicador;
  $('#tipo').value='proxima';$('#pdv').value='';
  listarAgenda(true);
- $('#agenda').showModal();$('#agenda').scrollTop=0;
+ $('#agenda').showModal();$('#agMain').scrollTop=0;
 }
 const detalhePDV=['Marketplace','Task NAB','SKU/PDV','Score 5 TT','Aderência','Giro','SKU Cooler'];
 const dataVisita=d=>d==='?'?'Sem data':new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'});
+const plural=(n,um,varios)=>n+' '+(n===1?um:varios);
 function detalheExtra(extra){
  if(!extra)return '';
  if(extra.tipo==='valores')return '<div class="valores">'+extra.itens.map(([rotulo,valor])=>
@@ -206,13 +319,13 @@ function detalheExtra(extra){
   '<small>'+esc(extra.titulo)+' · Nenhuma cerveja localizada</small>';
  return '';
 }
-function linhaTarefa(titulo,tarefa,dia,detalhe,extra){
- return '<div><strong>'+esc(titulo)+'</strong> · '+(detalhe?'<b>'+esc(detalhe)+'</b> · ':'')+esc(tarefa)+
-  (dia?' <small>Registro BeesForce · '+dataVisita(dia)+'</small>':'')+detalheExtra(extra)+'</div>';
+function linhaTarefa(nome,rotulo,tarefa,dia,detalhe,extra){
+ return '<div class="task"><span class="ind" style="--c:'+cor(nome)+'">'+esc(rotulo)+'</span>'+(detalhe?'<span class="det">'+esc(detalhe)+'</span> · ':'')+'<span class="txt">'+esc(tarefa)+'</span>'+
+  (dia?'<small>Registro BeesForce · '+dataVisita(dia)+'</small>':'')+detalheExtra(extra)+'</div>';
 }
 // Task MKT e SKU/PDV: agrupa por task, do menor saldo para o maior.
 const porTask=['Marketplace','SKU/PDV'];
-function listarPorTask(lista,itens,dia,hoje){
+function listarPorTask(lista,itens,dia,hoje,kpi){
  const grupos=new Map();
  for(const x of itens){
   if(dia&&x.data!==dia)continue;
@@ -222,18 +335,29 @@ function listarPorTask(lista,itens,dia,hoje){
   if(!tasks.has(x.tarefa))tasks.set(x.tarefa,[]);
   tasks.get(x.tarefa).push(x);
  }
- if(!grupos.size){lista.innerHTML='<h3>Sem tasks neste dia. Consulte os outros dias de visita.</h3>';return}
+ if(!grupos.size){lista.innerHTML='<div class="ag-vazio">Sem tasks neste dia. Escolha outro dia de visita acima.</div>';return}
  for(const gap of [...grupos.keys()].sort((a,b)=>a-b)){
   const tasks=[...grupos.get(gap)].sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0],'pt-BR'));
   const pdvs=tasks.reduce((n,[,v])=>n+v.length,0);
   const rotulo=gap===Infinity?'Saldo indisponível':gap===1?'Falta 1 SKU':'Faltam '+fmt(gap)+' SKUs';
-  lista.insertAdjacentHTML('beforeend','<h3>'+rotulo+' · '+tasks.length+' task'+(tasks.length>1?'s':'')+' · '+pdvs+' PDV'+(pdvs>1?'s':'')+'</h3>'+
+  lista.insertAdjacentHTML('beforeend','<div class="ag-head"><span class="medal">'+(gap===Infinity?'?':fmt(gap))+'</span><div>'+rotulo+'<small>'+plural(tasks.length,'task','tasks')+' · '+plural(pdvs,'PDV','PDVs')+'</small></div></div><div class="ag-grid">'+
    tasks.map(([tarefa,v])=>{
     v.sort((a,b)=>a.data.localeCompare(b.data)||a.p.nome.localeCompare(b.p.nome,'pt-BR'));
-    return '<article><b>'+esc(tarefa)+'</b><small>'+v.length+' PDV'+(v.length>1?'s':'')+'</small><ul class="pdvs">'+v.map(x=>
-     '<li class="'+(x.data===hoje?'hoje':'')+'"><span>'+esc(x.cod)+'</span><span><b>'+esc(x.p.nome)+'</b>'+(x.saldo?'<small>'+esc(x.saldo)+'</small>':'')+'</span><small>'+(x.data===hoje?'Hoje · ':'')+dataVisita(x.data)+(x.p.rota?' · '+esc(x.p.rota):'')+'</small></li>').join('')+'</ul></article>';
-   }).join(''));
+    const hojeN=v.filter(x=>x.data===hoje).length;
+    return '<article class="ag-card'+(gap===1?' top3':'')+'"><div class="ag-card-h"><div><span class="ind" style="--c:'+cor(kpi)+'">'+esc(titulo({name:kpi}))+'</span><b>'+esc(tarefa)+'</b><small>'+plural(v.length,'PDV','PDVs')+(hojeN?' · '+hojeN+' hoje':'')+'</small></div></div><ul class="pdvs">'+v.map(x=>
+     '<li class="'+(x.data===hoje?'hoje':'')+'"><span class="cod">'+esc(x.cod)+'</span><span><b>'+esc(x.p.nome)+'</b>'+(x.saldo?'<small>'+esc(x.saldo)+'</small>':'')+'</span><span class="quando">'+(x.data===hoje?'Hoje · ':'')+dataVisita(x.data)+(x.p.rota?'<small>'+esc(x.p.rota)+'</small>':'')+'</span></li>').join('')+'</ul></article>';
+   }).join('')+'</div>');
  }
+}
+function cartaoKPI(i,ativo){
+ const ad=i.name==='Aderência',[meta,real]=valores(i),pct=Math.min(100,i.value/i.goal*100||0);
+ const gap=(i.goal-i.value)*(ad?100:1);
+ const falta=i.won?'✓ Atingida':'Faltam '+(gap<0.005?'< 0,01':fmt(gap))+(ad?' p.p.':'');
+ const btn=document.createElement('button');
+ btn.className='kpi'+(i.won?' won':'');btn.style.setProperty('--c',cor(i.name));btn.setAttribute('aria-pressed',ativo);
+ btn.innerHTML='<span class="l"><span>'+esc(titulo(i))+'</span><span class="pts">'+(i.won?'+':'')+i.w+' pts</span></span><span class="bar"><i style="width:'+pct+'%"></i></span>'+
+  '<small><span>Meta '+meta+' · Real '+real+'</span><span class="falta">'+falta+'</span></small>'+(detalhePDV.includes(i.name)?'':'<span class="setor">Somente total do setor · sem PDV</span>');
+ return btn;
 }
 function listarAgenda(reset){
  const r=liga.groups[group].find(v=>String(v.sector)===$('#vendedor').value);
@@ -244,18 +368,15 @@ function listarAgenda(reset){
  const nomes=new Map(itens.map(i=>[i.name,titulo(i)]));
  const resumo=$('#resumo'),lista=$('#visitas');
  resumo.replaceChildren();lista.replaceChildren();
- const chips=document.createElement('div');chips.className='chips';resumo.append(chips);
- for(const i of itens){
-  const btn=document.createElement('button'),ad=i.name==='Aderência';
-  const [meta,real]=valores(i);
-  const gap=(i.goal-i.value)*(ad?100:1);
-  const falta=i.won?'✓ Atingida':'Faltam '+(gap<0.005?'< 0,01':fmt(gap))+(ad?' p.p.':'');
-  btn.textContent=titulo(i)+' · '+falta+(filtro?' · Meta '+meta+' · Real '+real+' · '+i.w+' pts':'');
-  btn.onclick=()=>{$('#indicador').value=filtro?'':i.name;listarAgenda(true)};
-  chips.append(btn);
+ $('#agSub').textContent='Setor '+r.sector+' · '+r.name+' · '+r.rank+'º · '+r.points+' pts';
+ resumo.insertAdjacentHTML('beforeend','<div class="ag-sec">Indicadores · '+r.items.filter(i=>i.won).length+'/'+r.items.length+' metas</div>');
+ const kpis=document.createElement('div');kpis.className='kpis';resumo.append(kpis);
+ for(const i of r.items){
+  const btn=cartaoKPI(i,i.name===filtro);
+  btn.onclick=()=>{$('#indicador').value=filtro===i.name?'':i.name;listarAgenda(true);$('#agMain').scrollTop=0};
+  kpis.append(btn);
  }
- const agregados=itens.filter(i=>!detalhePDV.includes(i.name)).map(titulo);
- if(agregados.length)resumo.insertAdjacentHTML('beforeend','<small>Somente totais do setor, sem identificação de PDV — '+agregados.join(', ')+'.</small>');
+ kpis.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'});
  const hoje=hojeLocal();
  const rows=registro?Object.entries(liga.agenda?.[r.sector]||{}).map(([cod,p])=>({cod,p,tarefas:p.tarefas})):
   priorizar(oportunidades(r),filtro);
@@ -267,7 +388,7 @@ function listarAgenda(reset){
    if(!dias.has(data))dias.set(data,new Map());
    const mapa=dias.get(data);
    if(!mapa.has(cod))mapa.set(cod,{p,metas,linhas:[]});
-   mapa.get(cod).linhas.push(linhaTarefa(nomes.get(nome),tarefa,dia,detalhe,extra));
+   mapa.get(cod).linhas.push(linhaTarefa(nome,nomes.get(nome),tarefa,dia,detalhe,extra));
    if(agrupar)tasks.push({cod,p,data,tarefa:tarefa.trim(),gap,saldo:(detalhe||'').replace(/^Falta\S* [\d.,]+ · /,'')});
   }
  }
@@ -279,31 +400,46 @@ function listarAgenda(reset){
  if(!registro)$('#dia').value=agrupar?'':hoje;
  if(!reset&&(!anterior||dias.has(anterior)))$('#dia').value=anterior;
  const dia=$('#dia').value;
- resumo.insertAdjacentHTML('beforeend','<small>'+(registro?'Tarefas BeesForce abertas na data registrada. Uma tarefa pode aparecer em várias visitas.':'Próxima visita conforme cadastro. Tarefas iguais mostram o último registro em aberto e podem já ter sido concluídas. Confirme no BeesForce.')+' As pendências não garantem pontos.</small>');
- if(!registro&&total){
-  const ajuda={
-   'Aderência':'Primeiro os PDVs já aderidos que ainda precisam executar a política comercial.',
-   'Marketplace':'Tasks agrupadas pelo saldo: primeiro as que faltam 1 SKU. Em cada task, código do PDV, nome fantasia e próxima visita.',
-   'SKU Cooler':'Primeiro os PDVs mais próximos de 10 SKUs no planificador. A lista mostra somente cervejas (cesta Cerveja S/Match) compradas no mês na 03.02.37.',
-   'SKU/PDV':'Tasks agrupadas pelo saldo: primeiro as que faltam 1 SKU. Somente Marketplace, Match, Cerveja e NAB. Leves, multipack e litrinho não contam.',
-   'Score 5 TT':'Faturamento: meta, real e quanto falta para fechar. Portfólio ideal: meta de cada cesta, SKUs comprados e o que colocar no PDV. LN Zero conta em LN e as embalagens retornáveis contam em RGB.'
-  };
-  resumo.insertAdjacentHTML('beforeend','<small>'+(ajuda[filtro]||'Prioridade por saldo de 1, metas em aberto e menor quantidade restante.')+'</small>');
- }
- if(agrupar&&total){listarPorTask(lista,tasks,dia,hoje);return}
- if(!total)lista.innerHTML='<h3>'+(!liga.agenda?'Aguardando atualização das bases.':registro?'Nenhuma tarefa BeesForce com data neste filtro.':'Nenhum PDV com pendência identificada neste filtro.')+'</h3>';
+ // Dias de visita como botões; o select guarda o estado.
+ const todos=new Set([...dias.values()].flatMap(m=>[...m.keys()]));
+ const pilula=(d,texto,n)=>{
+  const b=document.createElement('button');b.type='button';
+  b.className=d===hoje?'hoje':'';b.setAttribute('aria-pressed',d===dia);
+  b.innerHTML=esc(texto)+'<b>'+n+'</b>';
+  b.onclick=()=>{$('#dia').value=d;listarAgenda(false);$('#agMain').scrollTop=0};
+  return b;
+ };
+ $('#agDias').replaceChildren(pilula('','Todos os dias',todos.size),...datas.map(d=>pilula(d,(d===hoje?'Hoje · ':'')+dataVisita(d),dias.get(d).size)));
+ const visiveis=dia?[...(dias.get(dia)||new Map()).values()]:[...dias.values()].flatMap(m=>[...m.values()]);
+ const nTasks=agrupar?tasks.filter(x=>!dia||x.data===dia).length:visiveis.reduce((n,v)=>n+v.linhas.length,0);
+ $('#agStats').innerHTML=[[dia?new Set((dias.get(dia)||new Map()).keys()).size:todos.size,'PDVs'],[nTasks,'Tasks'],[(dias.get(hoje)||new Map()).size,'Hoje']]
+  .map(([n,t])=>'<div><b>'+n+'</b><span>'+t+'</span></div>').join('');
+ const ajuda={
+  'Aderência':'Primeiro os PDVs já aderidos que ainda precisam executar a política comercial.',
+  'Marketplace':'Tasks agrupadas pelo saldo: primeiro as que faltam 1 SKU. Em cada task, código do PDV, nome fantasia e próxima visita.',
+  'SKU Cooler':'Primeiro os PDVs mais próximos de 10 SKUs no planificador. A lista mostra somente cervejas (cesta Cerveja S/Match) compradas no mês na 03.02.37.',
+  'SKU/PDV':'Tasks agrupadas pelo saldo: primeiro as que faltam 1 SKU. Somente Marketplace, Match, Cerveja e NAB. Leves, multipack e litrinho não contam.',
+  'Score 5 TT':'Faturamento: meta, real e quanto falta para fechar. Portfólio ideal: meta de cada cesta, SKUs comprados e o que colocar no PDV. LN Zero conta em LN e as embalagens retornáveis contam em RGB.'
+ };
+ resumo.insertAdjacentHTML('beforeend','<div class="ag-sec">Como ler</div>'+
+  (!registro&&total?'<small class="ag-note">'+(ajuda[filtro]||'Prioridade por saldo de 1, metas em aberto e menor quantidade restante.')+'</small>':'')+
+  '<small class="ag-note">'+(registro?'Tarefas BeesForce abertas na data registrada. Uma tarefa pode aparecer em várias visitas.':'Próxima visita conforme cadastro. Tarefas iguais mostram o último registro em aberto e podem já ter sido concluídas. Confirme no BeesForce.')+' As pendências não garantem pontos.</small>');
+ if(agrupar&&total){listarPorTask(lista,tasks,dia,hoje,filtro);return}
+ if(!total){lista.innerHTML='<div class="ag-vazio">'+(!liga.agenda?'Aguardando atualização das bases.':registro?'Nenhuma tarefa BeesForce com data neste filtro.':filtro&&!detalhePDV.includes(filtro)?'Este indicador tem somente o total do setor, sem detalhe por PDV.':'Nenhum PDV com pendência identificada neste filtro.')+'</div>';return}
  for(const d of datas){
   if(dia&&dia!==d)continue;
   const mapa=dias.get(d);
   if(!mapa.size){
-   if(total&&dia)lista.innerHTML='<h3>Sem pendências para hoje neste filtro. Consulte os outros dias de visita.</h3>';
+   if(dia)lista.innerHTML='<div class="ag-vazio">Sem pendências para hoje neste filtro. Escolha outro dia de visita acima.</div>';
    continue;
   }
   const visitas=[...mapa];
   if(registro)visitas.sort((a,b)=>a[1].p.nome.localeCompare(b[1].p.nome,'pt-BR'));
   const cards=visitas.map(([cod,{p,metas,linhas}],idx)=>
-   '<article><b>'+(registro?'':(idx+1)+'º · ')+esc(p.nome)+'</b><small>PDV '+esc(cod)+' · '+esc(p.rota||'Rota não informada')+(registro?' · Próxima no cadastro '+dataVisita(p.proxima||'?'):'')+'</small>'+(metas?.size?'<small>Metas em aberto no PDV · '+esc([...metas].map(name=>titulo({name})).join(' · '))+'</small>':'')+linhas.join('')+'</article>');
-  lista.insertAdjacentHTML('beforeend','<h3>'+dataVisita(d)+' · '+mapa.size+' PDVs</h3>'+cards.join(''));
+   '<article class="ag-card'+(!registro&&idx<3?' top3':'')+'"><div class="ag-card-h">'+(registro?'':'<span class="ag-rank">'+(idx+1)+'º</span>')+'<div><b>'+esc(p.nome)+'</b><small>PDV '+esc(cod)+' · '+esc(p.rota||'Rota não informada')+(registro?' · Próxima no cadastro '+dataVisita(p.proxima||'?'):'')+'</small></div>'+
+   '<span class="ag-when'+(d===hoje?' hoje':'')+'">'+(d===hoje?'Hoje':dataVisita(d))+'</span></div>'+
+   (metas?.size?'<div class="tags">'+[...metas].map(name=>'<span class="tag">'+esc(titulo({name}))+'</span>').join('')+'</div>':'')+linhas.join('')+'</article>');
+  lista.insertAdjacentHTML('beforeend','<div class="ag-head"><span class="medal cal">'+(d==='?'?'?':d.slice(8))+'</span><div>'+(d===hoje?'Hoje · ':'')+dataVisita(d)+'<small>'+plural(mapa.size,'PDV','PDVs')+'</small></div></div><div class="ag-grid">'+cards.join('')+'</div>');
  }
 }
 $('#abrir').onclick=()=>{

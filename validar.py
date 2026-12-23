@@ -14,7 +14,7 @@ assert not any(n.startswith(('BEATS RED MIX','MIKES HARD','GUARANA','PEPSI','H2O
 
 server=s.ThreadingHTTPServer(('127.0.0.1',0),s.Handler)
 s.threading.Thread(target=server.serve_forever,daemon=True).start()
-for route,status in [('/',200),('/dados.js',200),('/versao',200),('/temporada.pbix',404)]:
+for route,status in [('/',200),('/dados.js',200),('/versao',200),('/img/pau-brasil.png',200),('/temporada.pbix',404),('/config_local.py',404)]:
     conn=HTTPConnection(*server.server_address)
     conn.request('GET',route)
     res=conn.getresponse()
