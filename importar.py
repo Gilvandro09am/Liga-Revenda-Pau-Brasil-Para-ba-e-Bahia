@@ -2,6 +2,7 @@
 sys.path.insert(0,'.tools')
 from pbixray import PBIXRay
 import pandas as pd
+from oportunidades import sku_pdv
 source=pathlib.Path(sys.argv[1] if len(sys.argv)>1 else 'temporada.pbix')
 stamp=source.stat().st_mtime
 table=PBIXRay(str(source)).get_table
@@ -28,7 +29,7 @@ bonus=(total(vis,'Aba Presentinho')/visits).clip(upper=1).fillna(0)
 metrics={
 'Marketplace':('TASK MARKETPLACE',count(valid[valid['Cluster Primário']=='Marketplace'])),
 'Task NAB':('TASK NAB',count(valid[valid.Categoria.str.contains('NAB',case=False,na=False)&valid['Cluster Primário'].str.contains('Desenvolvimento de Portfólio',case=False,na=False)])),
-'SKU/PDV':('sku/pdv cerveja',total(b[(b['Cluster Secundário']=='SKU/PDV')&b['Texto da Tarefa'].str.contains('SKUs distintos de (?:CERVEJA|NAB|MATCH|MARKETPLACE)',case=False,na=False)],'Validada')),
+'SKU/PDV':('sku/pdv cerveja',total(b[sku_pdv(b)],'Validada')),
 'Score 5 TT':('TASK FAT|FSCORE FATURAMENTO',total(table('fPortifolioIdeal'),'Column11').add(count(f[f['TASK FAT']==1]),fill_value=0)),
 'NAB Zero':('VOL NAB ZERO',total(v,'Volume TT NAB ZERO')),
 'Volume RGB':('VOL RGB',total(v,'Volume TT RGB')),

@@ -2,13 +2,19 @@
 from metas import pd
 
 
+def sku_pdv(b):
+    texto = b['Texto da Tarefa'].str.replace(r'\s+', ' ', regex=True).str.strip()
+    return b['Cluster Secundário'].eq('SKU/PDV') & texto.str.contains(
+        r'\bSKUs distintos de (?:MARKETPLACE|(?:MATCH|CERVEJA|NAB) no mês)[.!]?$',
+        case=False, na=False)
+
+
 def filtros(b):
     return {
         'Marketplace': b['Cluster Primário'].eq('Marketplace'),
         'Task NAB': b.Categoria.str.contains('NAB', case=False, na=False) &
                     b['Cluster Primário'].str.contains('Desenvolvimento de Portfólio', case=False, na=False),
-        'SKU/PDV': b['Cluster Secundário'].eq('SKU/PDV') &
-                   b['Texto da Tarefa'].str.contains('SKUs distintos de (?:CERVEJA|NAB|MATCH|MARKETPLACE)', case=False, na=False)
+        'SKU/PDV': sku_pdv(b)
     }
 
 
@@ -16,13 +22,23 @@ def numero(n):
     return f'{n:,.2f}'.rstrip('0').rstrip('.').translate(str.maketrans(',.','.,'))
 
 
-def saldo(meta, real, dinheiro=False):
+def reais(x):
+    return 'R$ ' + f'{float(x):,.2f}'.translate(str.maketrans(',.','.,'))
+
+
+def faturamento(meta, real):
+    # Meta, real e o que falta para fechar a task de faturamento do PDV.
+    if pd.isna(meta) or pd.isna(real):
+        return 'Conferir meta e real', None
+    gap = max(0, round(float(meta)-float(real), 2))
+    return (f'Falta {reais(gap)} para fechar',
+            dict(tipo='valores', itens=[['Meta', reais(meta)], ['Real', reais(real)], ['Falta', reais(gap)]]))
+
+
+def saldo(meta, real):
     if pd.isna(meta) or pd.isna(real):
         return '', None
     gap = max(0, round(float(meta)-float(real), 2))
-    if dinheiro:
-        valor = lambda x: 'R$ ' + f'{x:,.2f}'.translate(str.maketrans(',.','.,'))
-        return f'Gap {valor(gap)} · Meta {valor(meta)} · Real {valor(real)}', None
     return f'Falta{"m" if gap != 1 else ""} {numero(gap)} · Solicitado {numero(meta)} · Comprado {numero(real)}', gap
 
 
@@ -31,33 +47,35 @@ def mix(r, produtos):
     grupos = [(14,'LN Zero',34,36), (13,'LN',27,36), (12,'600 ml',20,26),
               (15,'Litrinho',46,51), (16,'Inteira',37,45), (17,'Litro',52,57),
               (18,'RGB',37,57)]
+    # Por cesta: meta, SKUs marcados como comprados e opções ainda sem compra.
     faltas = {}
-    detalhes = []
+    cestas = []
     for col, nome, inicio, fim in grupos:
         meta = r[f'Column{col}']
         if pd.isna(meta):
             continue
         itens = [(produtos[i-1],r[f'Column{i}']) for i in range(inicio,fim+1)]
         real = sum(int(v) for _,v in itens if pd.notna(v))
-        gap = int(meta)-real
-        if gap <= 0:
-            continue
-        faltas[nome] = gap
-        opcoes = [sku for sku,v in itens if pd.notna(v) and v==0 and not sku.startswith('OUTROS')]
-        detalhes.append(f'{nome} {real}/{int(meta)} · Opções: '+(', '.join(opcoes) or 'conferir mix'))
+        gap = max(0, int(meta)-real)
+        if gap:
+            faltas[nome] = gap
+        comprados = [sku for sku,v in itens if pd.notna(v) and v>0]
+        opcoes = [sku for sku,v in itens if pd.notna(v) and v==0 and not sku.startswith('OUTROS')] if gap else []
+        cestas.append([nome, int(meta), real, gap, comprados, opcoes])
     total = (faltas.get('600 ml',0) + max(faltas.get('LN',0),faltas.get('LN Zero',0))
              + max(faltas.get('RGB',0), sum(faltas.get(k,0) for k in ('Inteira','Litrinho','Litro'))))
     if not total:
-        return '', None
-    return ('Falta 1 SKU' if total==1 else f'Faltam {total} SKUs')+' · '+' | '.join(detalhes), total
+        return '', None, None
+    cestas.sort(key=lambda c: (c[3]==0, c[3]))
+    return ('Falta 1 SKU' if total==1 else f'Faltam {total} SKUs'), total, dict(tipo='cestas', itens=cestas)
 
 
-def construir(setores, clientes, bees, filtros_bees, giro, cooler, aderencia, score, portfolio):
+def construir(setores, clientes, bees, filtros_bees, giro, cooler, aderencia, score, portfolio, compras):
     cadastro = clientes.set_index('idPDV')
     agenda = {str(r['sector']): {} for r in setores.values()}
     permitidos = {k:{i['name'] for i in r['items']} for k,r in setores.items()}
 
-    def incluir(k, codigo, indicador, tarefa, dia='', nome='', visita='', historico=False, detalhe='', gap=None):
+    def incluir(k, codigo, indicador, tarefa, dia='', nome='', visita='', historico=False, detalhe='', gap=None, extra=None):
         if indicador not in permitidos.get(k, ()) or pd.isna(codigo):
             return
         codigo = str(int(codigo))
@@ -72,7 +90,7 @@ def construir(setores, clientes, bees, filtros_bees, giro, cooler, aderencia, sc
             pdvs[codigo] = dict(nome=texto(cliente.get('nome')) or texto(nome) or 'Nome indisponível',
                                 proxima=texto(cliente.get('proxima')), rota=texto(cliente.get('rota')) or texto(visita),
                                 tarefas=[])
-        pdvs[codigo]['tarefas'].append([indicador, tarefa, dia, bool(historico), detalhe, gap])
+        pdvs[codigo]['tarefas'].append([indicador, tarefa, dia, bool(historico), detalhe, gap, extra])
 
     for nome, mascara in filtros_bees.items():
         base = bees[mascara & bees.idSetor.isin(setores)].copy()
@@ -91,19 +109,26 @@ def construir(setores, clientes, bees, filtros_bees, giro, cooler, aderencia, sc
         incluir(r.idSetor,r.PDV,'Giro','Giro pendente · '+str(r.Categoria),nome=r['Razão'],visita=r['Frequência visita'])
     for _,r in cooler[cooler['SKU >= 10'].eq(0)].iterrows():
         qtd=r['Quantidade SKUs']
-        detalhe=f'{int(qtd)} de 10 SKUs' if pd.notna(qtd) else 'Conferir 10 SKUs'
-        incluir(r.idSetor,r.PDV,'SKU Cooler',detalhe,nome=r['Razão'],visita=r['Frequência visita'])
+        progresso=f'{int(qtd)} de 10 SKUs' if pd.notna(qtd) else 'Conferir 10 SKUs'
+        falta=max(0,10-int(qtd)) if pd.notna(qtd) else None
+        detalhe=('Falta 1 SKU' if falta==1 else f'Faltam {falta} SKUs') if falta is not None else 'Saldo indisponível'
+        produtos=compras.get(r.idSetor.split('_')[0]+'_'+str(int(r.PDV)),{})
+        lista=[f'{nome} ({cod})' for cod,nome in sorted(produtos.items(),key=lambda par:par[1])]
+        incluir(r.idSetor,r.PDV,'SKU Cooler',progresso,nome=r['Razão'],visita=r['Frequência visita'],
+                detalhe=detalhe,gap=falta,extra=dict(tipo='lista',titulo='Cervejas compradas no mês · 03.02.37',itens=lista))
     for _,r in aderencia[aderencia['PDV Aderido e Executado'].str.lower().eq('não')].iterrows():
         falta=[rotulo for campo,rotulo in [('PDV Aderido','adesão'),('PDV Executado','execução')]
                if str(r[campo]).lower()=='não']
-        incluir(r.idSetor,r.PDV,'Aderência','Verificar '+(' e '.join(falta) or 'política comercial'),
+        prioritaria = (str(r['PDV Aderido']).strip().lower()=='sim' and
+                       str(r['PDV Executado']).strip().lower()=='não')
+        incluir(r.idSetor,r.PDV,'Aderência','Aderido: Sim · Executado: Não' if prioritaria else 'Verificar '+(' e '.join(falta) or 'política comercial'),
                 nome=r['Nome PDV'],visita=r['Frequência Visita'])
     for _,r in score[score['TASK FAT'].eq(0) & score['POSSUI TASK'].eq('S')].iterrows():
-        detalhe,_ = saldo(r['META TASK'],r['REAL TASK'],True)
+        detalhe,extra = faturamento(r['META TASK'],r['REAL TASK'])
         incluir(r.idSetor,str(r['CHAVE PDV']).split('_')[-1],'Score 5 TT','Task de faturamento pendente',
-                nome=r['NOME PDV'],visita=r.VISITA,detalhe=detalhe or 'Conferir meta e real')
+                nome=r['NOME PDV'],visita=r.VISITA,detalhe=detalhe,extra=extra)
     for _,r in portfolio[portfolio.Column11.eq(0)].iterrows():
-        detalhe,gap = mix(r,portfolio.attrs['produtos'])
+        detalhe,gap,extra = mix(r,portfolio.attrs['produtos'])
         incluir(r.idSetor,str(r.Column7).split('_')[-1],'Score 5 TT','Portfólio ideal pendente',
-                nome=r.Column9,visita=r.Column10,detalhe=detalhe,gap=gap)
+                nome=r.Column9,visita=r.Column10,detalhe=detalhe,gap=gap,extra=extra)
     return agenda

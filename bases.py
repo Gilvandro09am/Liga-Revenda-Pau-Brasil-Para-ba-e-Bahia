@@ -24,10 +24,47 @@ ARQUIVOS = {t:PAINEL / f'{campos[0]}{MES}.xlsx' for t,campos in PLANILHAS.items(
 for nome in ('dClientes','dSetores'):
     ARQUIVOS[nome] = ROOT / 'Dimensão' / nome / (nome+'.csv')
 
+VENDAS = ROOT / 'Fato' / '03.02.37' / '03.02.37.csv'
+CESTAS = ROOT / 'Dimensão' / 'dProdutos' / 'Cesta de Produtos.xlsx'
+
+
+def cervejas(arquivo=CESTAS):
+    # Cesta oficial de cervejas sem Match (Beats, Mike's, Isla e similares).
+    df = pd.read_excel(BytesIO(arquivo.read_bytes()), engine='calamine')
+    df = df[df['Nome Cesta'].astype(str).str.strip().eq('Cerveja S/Match')]
+    if df.empty:
+        raise ValueError('Cesta Cerveja S/Match ausente em '+arquivo.name)
+    codigos = pd.to_numeric(df['Código Abreviado Produto'], errors='coerce')
+    return {int(c): str(n).strip() for c, n in zip(codigos, df['Nome Produto']) if pd.notna(c)}
+
+
+def compras_cooler(cooler, arquivo=VENDAS):
+    # Mesma chave por revenda e PDV usada no cadastro. Somente o mês da liga e somente cervejas.
+    nomes = cervejas()
+    pendentes = cooler[cooler['SKU >= 10'].eq(0)]
+    alvos = set(chave(pd.to_numeric(pendentes.idSetor.str.split('_').str[0]), pendentes.PDV))
+    produtos = {}
+    if not alvos:
+        return produtos
+    campos = ['Filial','Operacao .','Dt. Operacao','Status','Cliente','Produto','Descrição','Qtde','Status NF-e']
+    for bloco in pd.read_csv(BytesIO(arquivo.read_bytes()), sep=';', encoding='cp1252',
+                             quoting=3, usecols=campos, chunksize=50000, decimal=','):
+        vendas = bloco[bloco['Dt. Operacao'].str.endswith('/'+MES[4:]+'/'+MES[:4], na=False)
+                       & bloco['Operacao .'].eq(1) & bloco.Status.str.strip().eq('A')
+                       & bloco['Status NF-e'].str.strip().isin(['Autorizada','Contingen/ Autorizada'])
+                       & pd.to_numeric(bloco.Qtde.astype(str).str.strip().str.replace(',','.'),errors='coerce').gt(0)].copy()
+        vendas['pdv'] = chave(vendas.Filial.map(FILIAIS), vendas.Cliente)
+        itens = vendas.loc[vendas.pdv.isin(alvos), ['pdv','Produto','Descrição']].dropna().drop_duplicates()
+        for pdv, codigo, nome in itens.itertuples(index=False, name=None):
+            if int(codigo) in nomes:
+                produtos.setdefault(pdv,{})[int(codigo)] = nomes[int(codigo)] or nome.strip()
+    return produtos
+
+
 def versao():
-    arquivos = [FONTE,*BEES,*ARQUIVOS.values()]
+    arquivos = [FONTE,*BEES,*ARQUIVOS.values(),VENDAS,CESTAS]
     estados = [(p.name,st.st_mtime_ns,st.st_size) for p in arquivos for st in [p.stat()]]
-    return hashlib.sha256(repr(('agenda-v2', estados)).encode()).hexdigest(), max(e[1] for e in estados)/1e9
+    return hashlib.sha256(repr(('agenda-v4', estados)).encode()).hexdigest(), max(e[1] for e in estados)/1e9
 
 def chave(revenda, codigo):
     return revenda.astype('Int64').astype('string')+'_'+pd.to_numeric(codigo,errors='coerce').astype('Int64').astype('string')

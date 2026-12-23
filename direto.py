@@ -1,6 +1,6 @@
 import sys,json,datetime,pathlib,os
 sys.path.insert(0,'.tools')
-from bases import tabela as table, versao, MES
+from bases import tabela as table, versao, MES, compras_cooler
 version,stamp=versao()
 targets=table('fMetas')
 assert set(targets.idData.astype(str))=={MES},'Confira o mês das metas'
@@ -69,7 +69,7 @@ for r in table('dSetores').dropna(subset=['GV','Setor']).itertuples():
         raise ValueError(f'Confira vendedor e metas do setor {r.Setor}')
     groups[league].append(dict(name=str(r.Vendedor).strip(),sector=int(r.Setor),items=items,points=points,score=float(points+(actual/target if target else 0))))
     setores[key]=groups[league][-1]
-agenda=oportunidades.construir(setores,clientes,b,selecao,g,c,a,f,portfolio)
+agenda=oportunidades.construir(setores,clientes,b,selecao,g,c,a,f,portfolio,compras_cooler(c))
 for league,rows in groups.items():
     rows.sort(key=lambda x:-x['score'])
     ranks={}

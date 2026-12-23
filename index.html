@@ -54,7 +54,21 @@ td,th{padding:10px 6px}table{font-size:13px}
 #agenda h3{font-size:15px;margin:16px 0 8px}
 #agenda article{background:white;border-radius:12px;padding:14px;margin:8px 0;overflow-wrap:anywhere}
 #agenda article div{border-top:1px solid #e3ebef;padding-top:8px;margin-top:8px;font-size:14px}
+#agenda summary{cursor:pointer;color:#076953;font-weight:700;margin-top:8px}
+#agenda details ul{padding-left:20px;line-height:1.6}
 #agenda article strong{color:#076953}
+#agenda .valores{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;border:0;padding:0}
+#agenda .valores span{background:#eef4f5;border-radius:8px;padding:8px;font-size:15px;border:0}
+#agenda .valores small{margin:0 0 2px;font-size:12px}
+#agenda .valores .falta{background:#fff1d6;color:#7a4700}
+#agenda .cesta{background:#f6f9fa;border:1px solid #e3ebef;border-radius:8px;padding:8px 10px;margin-top:6px}
+#agenda .cesta.ok{background:#eaf8ef;border-color:#c5ead2}
+#agenda .cesta small{margin-top:3px}
+#agenda .colocar{color:#7a4700;font-weight:600}
+#agenda .pdvs{list-style:none;padding:0;margin:8px 0 0}
+#agenda .pdvs li{display:grid;grid-template-columns:70px 1fr auto;gap:8px;align-items:baseline;border-top:1px solid #e3ebef;padding:7px 0;font-size:14px}
+#agenda .pdvs li.hoje{background:#f1fbe6}
+#agenda .pdvs small{margin:0}
 #agenda .chips{display:flex;flex-wrap:wrap;gap:6px}
 #agenda .chips button{font-size:13px;padding:8px;border-radius:8px;background:#e5f2f5;color:#113b50}
 @media(max-width:540px){#agenda .filters label:nth-child(-n+2){grid-column:span 2}#agenda{height:96dvh}}
@@ -156,9 +170,11 @@ function priorizar(rows,kpi){
  return rows.map(row=>{
   const foco=row.tarefas.filter(t=>!kpi||t[0]===kpi);
   foco.sort((a,b)=>saldoTarefa(a)-saldoTarefa(b));
+  const aderido=foco.some(t=>t[0]==='Aderência'&&t[1]==='Aderido: Sim · Executado: Não');
   const skus=foco.map(t=>t[0]==='SKU Cooler'&&t[1].match(/^(\d+) de 10 SKUs/)).find(Boolean);
-  return {...row,foco,skus:skus?Number(skus[1]):-1};
+  return {...row,foco,aderido,skus:skus?Number(skus[1]):-1};
  }).filter(x=>x.foco.length).sort((a,b)=>
+  (kpi==='Aderência'?Number(b.aderido)-Number(a.aderido):0)||
   (kpi==='SKU Cooler'?b.skus-a.skus:0)||
   Number(saldoTarefa(b.foco[0])===1)-Number(saldoTarefa(a.foco[0])===1)||
   b.metas.size-a.metas.size||saldoTarefa(a.foco[0])-saldoTarefa(b.foco[0])||
@@ -177,10 +193,53 @@ function abrirAgenda(r,indicador=''){
 }
 const detalhePDV=['Marketplace','Task NAB','SKU/PDV','Score 5 TT','Aderência','Giro','SKU Cooler'];
 const dataVisita=d=>d==='?'?'Sem data':new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'});
+function detalheExtra(extra){
+ if(!extra)return '';
+ if(extra.tipo==='valores')return '<div class="valores">'+extra.itens.map(([rotulo,valor])=>
+  '<span class="'+(rotulo==='Falta'?'falta':'')+'"><small>'+(rotulo==='Falta'?'Falta para fechar':esc(rotulo))+'</small><b>'+esc(valor)+'</b></span>').join('')+'</div>';
+ if(extra.tipo==='cestas')return extra.itens.map(([cesta,meta,real,falta,comprados,opcoes])=>
+  '<div class="cesta'+(falta?'':' ok')+'"><b>'+esc(cesta)+'</b> · Meta '+meta+' · Comprou '+real+' · '+(falta?'<b class="colocar">Falta'+(falta>1?'m ':' ')+falta+'</b>':'✓ Cesta completa')+
+  '<small>✓ Comprados: '+(comprados.length?esc(comprados.join(', ')):'nenhum')+'</small>'+
+  (falta?'<small class="colocar">➜ Colocar no PDV: '+(opcoes.length?esc(opcoes.join(', ')):'conferir mix')+'</small>':'')+'</div>').join('');
+ if(extra.tipo==='lista')return extra.itens.length?
+  '<details><summary>'+esc(extra.titulo)+' · '+extra.itens.length+'</summary><ul>'+extra.itens.map(nome=>'<li>'+esc(nome)+'</li>').join('')+'</ul></details>':
+  '<small>'+esc(extra.titulo)+' · Nenhuma cerveja localizada</small>';
+ return '';
+}
+function linhaTarefa(titulo,tarefa,dia,detalhe,extra){
+ return '<div><strong>'+esc(titulo)+'</strong> · '+(detalhe?'<b>'+esc(detalhe)+'</b> · ':'')+esc(tarefa)+
+  (dia?' <small>Registro BeesForce · '+dataVisita(dia)+'</small>':'')+detalheExtra(extra)+'</div>';
+}
+// Task MKT e SKU/PDV: agrupa por task, do menor saldo para o maior.
+const porTask=['Marketplace','SKU/PDV'];
+function listarPorTask(lista,itens,dia,hoje){
+ const grupos=new Map();
+ for(const x of itens){
+  if(dia&&x.data!==dia)continue;
+  const gap=x.gap??Infinity;
+  if(!grupos.has(gap))grupos.set(gap,new Map());
+  const tasks=grupos.get(gap);
+  if(!tasks.has(x.tarefa))tasks.set(x.tarefa,[]);
+  tasks.get(x.tarefa).push(x);
+ }
+ if(!grupos.size){lista.innerHTML='<h3>Sem tasks neste dia. Consulte os outros dias de visita.</h3>';return}
+ for(const gap of [...grupos.keys()].sort((a,b)=>a-b)){
+  const tasks=[...grupos.get(gap)].sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0],'pt-BR'));
+  const pdvs=tasks.reduce((n,[,v])=>n+v.length,0);
+  const rotulo=gap===Infinity?'Saldo indisponível':gap===1?'Falta 1 SKU':'Faltam '+fmt(gap)+' SKUs';
+  lista.insertAdjacentHTML('beforeend','<h3>'+rotulo+' · '+tasks.length+' task'+(tasks.length>1?'s':'')+' · '+pdvs+' PDV'+(pdvs>1?'s':'')+'</h3>'+
+   tasks.map(([tarefa,v])=>{
+    v.sort((a,b)=>a.data.localeCompare(b.data)||a.p.nome.localeCompare(b.p.nome,'pt-BR'));
+    return '<article><b>'+esc(tarefa)+'</b><small>'+v.length+' PDV'+(v.length>1?'s':'')+'</small><ul class="pdvs">'+v.map(x=>
+     '<li class="'+(x.data===hoje?'hoje':'')+'"><span>'+esc(x.cod)+'</span><span><b>'+esc(x.p.nome)+'</b>'+(x.saldo?'<small>'+esc(x.saldo)+'</small>':'')+'</span><small>'+(x.data===hoje?'Hoje · ':'')+dataVisita(x.data)+(x.p.rota?' · '+esc(x.p.rota):'')+'</small></li>').join('')+'</ul></article>';
+   }).join(''));
+ }
+}
 function listarAgenda(reset){
  const r=liga.groups[group].find(v=>String(v.sector)===$('#vendedor').value);
  const filtro=$('#indicador').value, registro=$('#tipo').value==='registro';
- const busca=norm($('#pdv').value.trim()), dias=new Map();
+ const busca=norm($('#pdv').value.trim()), dias=new Map(), tasks=[];
+ const agrupar=!registro&&porTask.includes(filtro);
  const itens=r.items.filter(i=>!filtro||i.name===filtro);
  const nomes=new Map(itens.map(i=>[i.name,titulo(i)]));
  const resumo=$('#resumo'),lista=$('#visitas');
@@ -202,13 +261,14 @@ function listarAgenda(reset){
   priorizar(oportunidades(r),filtro);
  for(const {cod,p,tarefas,metas} of rows){
   if(!norm(cod+' '+p.nome).includes(busca))continue;
-  for(const [nome,tarefa,dia,,detalhe,gap] of (registro?tarefas:[...tarefas].sort((a,b)=>saldoTarefa(a)-saldoTarefa(b)))){
+  for(const [nome,tarefa,dia,,detalhe,gap,extra] of (registro?tarefas:[...tarefas].sort((a,b)=>saldoTarefa(a)-saldoTarefa(b)))){
    if(!nomes.has(nome)||(registro&&!dia))continue;
    const data=(registro?dia:p.proxima)||'?';
    if(!dias.has(data))dias.set(data,new Map());
    const mapa=dias.get(data);
    if(!mapa.has(cod))mapa.set(cod,{p,metas,linhas:[]});
-   mapa.get(cod).linhas.push('<div><strong>'+nomes.get(nome)+'</strong> · '+(detalhe?'<b>'+esc(detalhe)+'</b> · ':'')+esc(tarefa)+(dia?' <small>Registro BeesForce · '+dataVisita(dia)+'</small>':'')+'</div>');
+   mapa.get(cod).linhas.push(linhaTarefa(nomes.get(nome),tarefa,dia,detalhe,extra));
+   if(agrupar)tasks.push({cod,p,data,tarefa:tarefa.trim(),gap,saldo:(detalhe||'').replace(/^Falta\S* [\d.,]+ · /,'')});
   }
  }
  const total=dias.size;
@@ -216,11 +276,21 @@ function listarAgenda(reset){
  const datas=[...dias.keys()].sort();
  const anterior=$('#dia').value;
  $('#dia').replaceChildren(new Option('Todos os dias',''),...datas.map(d=>new Option((d===hoje?'Hoje · ':'')+dataVisita(d)+' · '+dias.get(d).size+' PDVs',d)));
- if(!registro)$('#dia').value=hoje;
+ if(!registro)$('#dia').value=agrupar?'':hoje;
  if(!reset&&(!anterior||dias.has(anterior)))$('#dia').value=anterior;
  const dia=$('#dia').value;
  resumo.insertAdjacentHTML('beforeend','<small>'+(registro?'Tarefas BeesForce abertas na data registrada. Uma tarefa pode aparecer em várias visitas.':'Próxima visita conforme cadastro. Tarefas iguais mostram o último registro em aberto e podem já ter sido concluídas. Confirme no BeesForce.')+' As pendências não garantem pontos.</small>');
- if(!registro&&total)resumo.insertAdjacentHTML('beforeend','<small>Prioridade por '+(filtro==='SKU Cooler'?'proximidade de 10 SKUs, ':'')+'saldo de 1, metas em aberto e menor quantidade restante. No portfólio, escolha entre as opções. LN Zero conta em LN e as embalagens retornáveis contam em RGB.</small>');
+ if(!registro&&total){
+  const ajuda={
+   'Aderência':'Primeiro os PDVs já aderidos que ainda precisam executar a política comercial.',
+   'Marketplace':'Tasks agrupadas pelo saldo: primeiro as que faltam 1 SKU. Em cada task, código do PDV, nome fantasia e próxima visita.',
+   'SKU Cooler':'Primeiro os PDVs mais próximos de 10 SKUs no planificador. A lista mostra somente cervejas (cesta Cerveja S/Match) compradas no mês na 03.02.37.',
+   'SKU/PDV':'Tasks agrupadas pelo saldo: primeiro as que faltam 1 SKU. Somente Marketplace, Match, Cerveja e NAB. Leves, multipack e litrinho não contam.',
+   'Score 5 TT':'Faturamento: meta, real e quanto falta para fechar. Portfólio ideal: meta de cada cesta, SKUs comprados e o que colocar no PDV. LN Zero conta em LN e as embalagens retornáveis contam em RGB.'
+  };
+  resumo.insertAdjacentHTML('beforeend','<small>'+(ajuda[filtro]||'Prioridade por saldo de 1, metas em aberto e menor quantidade restante.')+'</small>');
+ }
+ if(agrupar&&total){listarPorTask(lista,tasks,dia,hoje);return}
  if(!total)lista.innerHTML='<h3>'+(!liga.agenda?'Aguardando atualização das bases.':registro?'Nenhuma tarefa BeesForce com data neste filtro.':'Nenhum PDV com pendência identificada neste filtro.')+'</h3>';
  for(const d of datas){
   if(dia&&dia!==d)continue;
