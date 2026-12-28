@@ -253,7 +253,7 @@ const ordem={
  'Guarabira ON':['Faturamento Score 5','Portfólio Ideal','Task de Cerveja','Task NAB','Marketplace','SKU/PDV','Task de LN','Pure Gold'],
  'Guarabira OFF':['Task de Cerveja','Task NAB','Marketplace','SKU/PDV','Task de Match','Pure Gold OW','Tri Multipack','Loja Ideal','Distribuição LN']
 };
-const titulo=x=>({'Marketplace':'Task MKT','Pure Gold':'Stella PG e Corona 600','Pure Gold OW':'Stella PG e Corona 600 (OW)','Giro':'Giro SOPI','SKU Cooler':'SKU/PDV com cooler','Aderência':'Aderência política comercial','Score 5 TT':'Score 5 · Fat e portfólio ideal','Portfólio Ideal':'Portfólio Ideal Score 5','Tri Multipack':'Cobertura Tri Multipack','Distribuição LN':'Distribuição de LN'}[x.name]||x.name);
+const titulo=x=>({'Marketplace':'Task MKT','Pure Gold':'Stella PG e Corona 600','Pure Gold OW':guarabira(group)?'Stella PG 600 One Way':'Stella PG e Corona 600 (OW)','Giro':'Giro SOPI','SKU Cooler':'SKU/PDV com cooler','Aderência':'Aderência política comercial','Score 5 TT':'Score 5 · Fat e portfólio ideal','Portfólio Ideal':'Portfólio Ideal Score 5','Tri Multipack':'Cobertura Tri Multipack','Distribuição LN':'Distribuição de LN'}[x.name]||x.name);
 const guarabira=g=>String(g).startsWith('Guarabira');
 const fontePDF=x=>x.src==='PDF'?' · PDF '+(liga.guarabira?.pdf||''):'';
 for(const [g,rows] of Object.entries(liga.groups)){
@@ -334,7 +334,7 @@ function priorizar(rows,kpi){
   b.metas.size-a.metas.size||saldoTarefa(a.foco[0])-saldoTarefa(b.foco[0])||
   b.foco.length-a.foco.length||a.p.nome.localeCompare(b.p.nome,'pt-BR'));
 }
-const corKPI={'Marketplace':'#3d4fd1','SKU/PDV':'#0f8f86','Score 5 TT':'#c2307a','Faturamento Score 5':'#c2307a','Portfólio Ideal':'#a0357f','SKU Cooler':'#0a7cc0','Aderência':'#8b3fd9','Task NAB':'#1d9a4a','Giro':'#d0244f','Task de Cerveja':'#b8860b','Task de Match':'#6d4bd6','Task de LN':'#2a7fb8'};
+const corKPI={'Marketplace':'#3d4fd1','SKU/PDV':'#0f8f86','Score 5 TT':'#c2307a','Faturamento Score 5':'#c2307a','Portfólio Ideal':'#a0357f','SKU Cooler':'#0a7cc0','Aderência':'#8b3fd9','Task NAB':'#1d9a4a','Giro':'#d0244f','Task de Cerveja':'#b8860b','Task de Match':'#6d4bd6','Task de LN':'#2a7fb8','Volume RGB':'#8a5a2b','NAB Zero':'#178a6c','Pure Gold':'#b08a1e','Pure Gold OW':'#9a7a14','Tri Multipack':'#c0392b','Distribuição LN':'#2f6fa3'};
 const cor=name=>corKPI[name]||'#6b74b8';
 function abrirAgenda(r,indicador=''){
  const rows=liga.groups[group];
@@ -347,7 +347,10 @@ function abrirAgenda(r,indicador=''){
  listarAgenda(true);
  $('#agenda').showModal();$('#agMain').scrollTop=0;
 }
-const detalhePDV=['Marketplace','Task NAB','SKU/PDV','Score 5 TT','Aderência','Giro','SKU Cooler','Faturamento Score 5','Portfólio Ideal','Task de Cerveja','Task de Match','Task de LN'];
+const detalhePDV=['Marketplace','Task NAB','SKU/PDV','Score 5 TT','Aderência','Giro','SKU Cooler','Faturamento Score 5','Portfólio Ideal','Task de Cerveja','Task de Match','Task de LN',
+ 'Volume RGB','NAB Zero','Pure Gold','Pure Gold OW','Tri Multipack','Distribuição LN'];
+// SKUs mais vendidos no setor por grupo da 03.02.37, para sugerir o que colocar no PDV.
+let mixSetor={};
 const dataVisita=d=>d==='?'?'Sem data':new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'});
 const plural=(n,um,varios)=>n+' '+(n===1?um:varios);
 function detalheExtra(extra){
@@ -361,6 +364,12 @@ function detalheExtra(extra){
  if(extra.tipo==='lista')return extra.itens.length?
   '<details><summary>'+esc(extra.titulo)+' · '+extra.itens.length+'</summary><ul>'+extra.itens.map(nome=>'<li>'+esc(nome)+'</li>').join('')+'</ul></details>':
   '<small>'+esc(extra.titulo)+' · Nenhuma cerveja localizada</small>';
+ if(extra.tipo==='mix'){
+  const opcoes=(mixSetor[extra.g]||[]).filter(n=>!extra.comprados.includes(n));
+  return '<div class="valores">'+extra.itens.map(([rotulo,valor])=>'<span><small>'+esc(rotulo)+'</small><b>'+esc(valor)+'</b></span>').join('')+'</div>'+
+   '<div class="cesta"><small>✓ Comprados no mês: '+(extra.comprados.length?esc(extra.comprados.join(', ')):'nenhum')+'</small>'+
+   (opcoes.length?'<small class="colocar">➜ Mais vendidos no setor para colocar: '+esc(opcoes.join(', '))+'</small>':'')+'</div>';
+ }
  return '';
 }
 function linhaTarefa(nome,rotulo,tarefa,dia,detalhe,extra){
@@ -405,6 +414,7 @@ function cartaoKPI(i,ativo){
 }
 function listarAgenda(reset){
  const r=liga.groups[group].find(v=>String(v.sector)===$('#vendedor').value);
+ mixSetor=liga.mix?.[r.sector]||{};
  const filtro=$('#indicador').value, registro=$('#tipo').value==='registro';
  const busca=norm($('#pdv').value.trim()), dias=new Map(), tasks=[];
  const agrupar=!registro&&porTask.includes(filtro);
@@ -463,6 +473,12 @@ function listarAgenda(reset){
   'Marketplace':'Tasks agrupadas pelo saldo: primeiro as que faltam 1 SKU. Em cada task, código do PDV, nome fantasia e próxima visita.',
   'SKU Cooler':'Primeiro os PDVs mais próximos de 10 SKUs no planificador. A lista mostra somente cervejas (cesta Cerveja S/Match) compradas no mês na 03.02.37.',
   'SKU/PDV':'Tasks agrupadas pelo saldo: primeiro as que faltam 1 SKU. Somente Marketplace, Match, Cerveja e NAB. Leves, multipack e litrinho não contam.',
+  'Volume RGB':'03.02.37 · PDVs que compraram no mês e ainda não levaram Cerveja RGB. Volume em hectolitros.',
+  'NAB Zero':'03.02.37 · PDVs que compraram no mês e ainda não levaram Refri Zero. Volume em hectolitros.',
+  'Pure Gold':'03.02.37 · Distribuição: cada SKU de Stella PG 600 e Corona 600 no PDV conta 1. PDVs sem SKU e PDVs com SKU faltando.',
+  'Pure Gold OW':'03.02.37 · Distribuição: cada SKU no PDV conta 1. PDVs sem SKU e PDVs com SKU faltando.',
+  'Tri Multipack':'03.02.37 · Distribuição dos multipacks de cerveja lata 350 (Brahma, Skol, Budweiser): cada SKU no PDV conta 1.',
+  'Distribuição LN':'03.02.37 · PDVs que compraram no mês sem nenhum long neck. Cada SKU de LN no PDV conta 1.',
   'Score 5 TT':'Faturamento: meta, real e quanto falta para fechar. Portfólio ideal: meta de cada cesta, SKUs comprados e o que colocar no PDV. LN Zero conta em LN e as embalagens retornáveis contam em RGB.'
  };
  resumo.insertAdjacentHTML('beforeend','<div class="ag-sec">Como ler</div>'+
@@ -524,7 +540,7 @@ function board(){
  tr.querySelector('button').onclick=()=>{mode(true);$('main input').value='';selected=r;render();document.body.classList.add('detail');scrollTo(0,0)};
  });
  if(!data.length)body.insertRow().insertCell().outerHTML='<td style="color:white" colspan="40">Nenhum vendedor encontrado.</td>';
- $('#note').textContent=guarabira(group)?data.length+' de '+rows.length+' setores · Metas do PDF da liga ('+(liga.guarabira?.pdf||'')+'). Realizados calculados pelas bases com as fórmulas da liga; os marcados com PDF (Task NAB, coberturas, Tri Multipack e Distribuição de LN) vêm do PDF por não terem base. Gap é real menos meta. Desempate pelo %Atg '+(group==='Guarabira ON'?'do Score 5':'da Tri Multipack')+'. Selecione um nome para abrir a ficha.':data.length+' de '+rows.length+' setores · Posição e pontos da liga · Gap segue o PDF. Em SKU/PDV, Task NAB, RGB e PG (OW), é meta menos real. Task NAB da Liga OFF limita o mínimo a zero. Nos demais, é real menos meta. Aderência não tem Gap. Percentuais usam valores sem arredondar. Selecione um nome para abrir a ficha.';
+ $('#note').textContent=guarabira(group)?data.length+' de '+rows.length+' setores · Metas do PDF da liga ('+(liga.guarabira?.pdf||'')+'). Realizados calculados pelas bases com as fórmulas da liga; Stella PG, Tri Multipack e Distribuição de LN saem da 03.02.37. Task NAB, marcada com PDF, vem do PDF por não bater com a base. Gap é real menos meta. Desempate pelo %Atg '+(group==='Guarabira ON'?'do Score 5':'da Tri Multipack')+'. Selecione um nome para abrir a ficha.':data.length+' de '+rows.length+' setores · Posição e pontos da liga · Gap segue o PDF. Em SKU/PDV, Task NAB, RGB e PG (OW), é meta menos real. Task NAB da Liga OFF limita o mínimo a zero. Nos demais, é real menos meta. Aderência não tem Gap. Percentuais usam valores sem arredondar. Selecione um nome para abrir a ficha.';
  $('.scroller').scrollTo(0,0);
 }
 $('#metric').onchange=()=>{$('.scroller').scrollLeft=0;board()};$('#search').oninput=board;

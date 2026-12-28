@@ -12,6 +12,18 @@ from bases import cervejas
 nomes_cerveja = cervejas().values()
 assert not any(n.startswith(('BEATS RED MIX','MIKES HARD','GUARANA','PEPSI','H2OH')) for n in nomes_cerveja)
 
+import volumes
+grupos = volumes.codigos()
+assert all(grupos.values())
+assert all('ONE WAY' in n.upper() or ' OW' in n.upper() for n in grupos['pg_ow'].values())
+assert set(grupos['pg_ow']) < set(grupos['pg_corona'])
+# Cobertura conta o PDV uma vez; distribuição conta cada SKU do PDV.
+teste = pd.DataFrame({'setor':'1_1','pdv':['1_1','1_1','1_2'],'Produto':[min(grupos['pg_ow']),max(set(grupos['pg_corona'])-set(grupos['pg_ow'])),min(grupos['pg_ow'])],
+                      'Descrição':'','qtde':[2,1,1]})
+teste = volumes.preparar(teste, grupos, pd.Series({c:0.072 for c in grupos['pg_corona']}))
+assert volumes.realizado(teste,'pg_corona')['1_1']==3 and volumes.realizado(teste,'pg_ow')['1_1']==2
+assert abs(teste[teste.pg_corona].hl.sum()-4*0.072)<1e-9
+
 server=s.ThreadingHTTPServer(('127.0.0.1',0),s.Handler)
 s.threading.Thread(target=server.serve_forever,daemon=True).start()
 for route,status in [('/',200),('/dados.js',200),('/versao',200),('/img/pau-brasil.png',200),('/temporada.pbix',404),('/config_local.py',404)]:
@@ -38,7 +50,9 @@ for route,status in [('/',200),('/dados.js',200),('/versao',200),('/img/pau-bras
                         assert len(str(r['sector']))==3
                         assert isinstance(detalhe,str) and (gap is None or gap >= 0)
                         assert nome in indicadores and texto and isinstance(historico,bool)
-                        assert extra is None or extra['tipo'] in ('valores','cestas','lista')
+                        assert extra is None or extra['tipo'] in ('valores','cestas','lista','mix')
+                        if extra and extra['tipo']=='mix':
+                            assert extra['g'] in dados['mix'][str(r['sector'])] and nome in volumes.LIGAS|volumes.GUARABIRA
                         if nome=='SKU Cooler':
                             assert extra['tipo']=='lista' and all(isinstance(x,str) for x in extra['itens'])
                             if gap is not None:
@@ -59,5 +73,6 @@ for route,status in [('/',200),('/dados.js',200),('/versao',200),('/img/pau-bras
                 assert r['rank']==1+len(set(x['score'] for x in rows if x['score']>r['score'])) if liga=='Patos' else r['rank']==1+sum(x['score']>r['score'] for x in rows)
                 if liga.startswith('Guarabira'):
                     assert all(i.get('src') in (None,'PDF') for i in r['items'])
+                    assert all(i.get('src') is None for i in r['items'] if i['name'] in volumes.GUARABIRA)
 server.shutdown()
 print('OK')

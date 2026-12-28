@@ -1,6 +1,6 @@
 import sys,json,datetime,pathlib,os
 sys.path.insert(0,'.tools')
-from bases import tabela as table, versao, MES, compras_cooler
+from bases import tabela as table, versao, MES, compras_cooler, vendas_mes
 version,stamp=versao()
 targets=table('fMetas')
 assert set(targets.idData.astype(str))=={MES},'Confira o mês das metas'
@@ -12,14 +12,15 @@ def count(df):
 b=table('fBeesForce')
 import oportunidades
 import guarabira
+import volumes
 clientes=table('dClientes')
 portfolio=table('fPortifolioIdeal')
 selecao=oportunidades.filtros(b)
 b['idSetor']=b.idPdv.map(clientes.set_index('idPDV').idSetor)
 
-v=table('fVolumesNabZero')
+# Volumes, coberturas e distribuições direto da 03.02.37 (sem planilha manual).
+vv=volumes.preparar(vendas_mes())
 g=table('fGiro')
-p=table('fCoberturaPureGold')
 a=table('fAderencia').dropna(subset=['PDV Aderido e Executado'])
 s=table('fScoreIndependente')
 f=table('Fscore')
@@ -32,10 +33,10 @@ metrics={
 'Task NAB':('TASK NAB',count(b[selecao['Task NAB'] & b.Validada.gt(0)])),
 'SKU/PDV':('sku/pdv cerveja',total(b[selecao['SKU/PDV']],'Validada')),
 'Score 5 TT':('TASK FAT|FSCORE FATURAMENTO',total(portfolio,'Column11').add(count(f[f['TASK FAT']==1]),fill_value=0)),
-'NAB Zero':('VOL NAB ZERO',total(v,'Volume TT NAB ZERO')),
-'Volume RGB':('VOL RGB',total(v,'Volume TT RGB')),
-'Pure Gold':('AMBEV TRI',total(p,'COB STE PG E COR 600')),
-'Pure Gold OW':('AMBEV TRI',total(p,'Cob STE PG 600 OW')),
+'NAB Zero':('VOL NAB ZERO',volumes.realizado(vv,volumes.LIGAS['NAB Zero'])),
+'Volume RGB':('VOL RGB',volumes.realizado(vv,volumes.LIGAS['Volume RGB'])),
+'Pure Gold':('AMBEV TRI',volumes.realizado(vv,volumes.LIGAS['Pure Gold'])),
+'Pure Gold OW':('AMBEV TRI',volumes.realizado(vv,volumes.LIGAS['Pure Gold OW'])),
 'Oferta de pontos':('DESAFIO COMPLETO',total(table('fOfertaDePontos'),'ofertas completas')),
 'Giro':('DESAFIO CAMPANHA',total(g[g.Categoria.isin(['SOPI','VISA'])],'Quantidade de Giro OK')),
 'Loja Ideal':('LOJA IDEAL',total(table('fLojaIdeal'),'Nº Lojas Ideal')),
@@ -70,12 +71,16 @@ for r in table('dSetores').dropna(subset=['GV','Setor']).itertuples():
         raise ValueError(f'Confira vendedor e metas do setor {r.Setor}')
     groups[league].append(dict(name=str(r.Vendedor).strip(),sector=int(r.Setor),items=items,points=points,score=float(points+(actual/target if target else 0))))
     setores[key]=groups[league][-1]
-guarabira_ligas,guarabira_data=guarabira.construir(b,f,portfolio,table('fLojaIdeal'))
+guarabira_ligas,guarabira_data=guarabira.construir(b,f,portfolio,table('fLojaIdeal'),vv)
 for league,rows in guarabira_ligas.items():
     groups[league]=rows
     for r in rows:
         setores[r.pop('idSetor')]=r
-agenda=oportunidades.construir(setores,clientes,b,selecao,g,c,a,f,portfolio,compras_cooler(c))
+grupos_setor={k:{i['name']:mapa[i['name']] for i in r['items'] if i['name'] in mapa}
+             for k,r in setores.items() for mapa in [volumes.GUARABIRA if k.startswith(f'{guarabira.REVENDA}_') else volumes.LIGAS]}
+tarefas_vendas,sugestoes=volumes.oportunidades(vv,{k:m for k,m in grupos_setor.items() if m})
+agenda=oportunidades.construir(setores,clientes,b,selecao,g,c,a,f,portfolio,compras_cooler(c),tarefas_vendas)
+mix={str(setores[k]['sector']):m for k,m in sugestoes.items()}
 for league,rows in groups.items():
     rows.sort(key=lambda x:-x['score'])
     ranks={}
@@ -84,7 +89,7 @@ for league,rows in groups.items():
     print(league,len(rows),[r['points'] for r in rows],sum(x['goal']<=0 for r in rows for x in r['items']))
 if versao()[0]!=version:
     raise ValueError("Bases alteradas durante a leitura")
-data=dict(version=version,date=datetime.datetime.fromtimestamp(stamp).strftime('%d/%m/%Y às %H:%M'),groups=groups,agenda=agenda,guarabira=dict(pdf=guarabira_data))
+data=dict(version=version,date=datetime.datetime.fromtimestamp(stamp).strftime('%d/%m/%Y às %H:%M'),groups=groups,agenda=agenda,mix=mix,guarabira=dict(pdf=guarabira_data))
 
 destino=pathlib.Path('dados.js')
 referencia=pathlib.Path(sys.argv[2]) if len(sys.argv)==3 and sys.argv[1]=='--conferir' else destino

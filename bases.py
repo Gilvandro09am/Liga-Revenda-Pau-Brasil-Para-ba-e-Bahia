@@ -10,8 +10,6 @@ PLANILHAS = {
     'fLojaIdeal': ('fLojaIdeal', 'Operação', 'RN', 'Nº Lojas Ideal'),
     'fPortifolioIdeal': ('fPortifolioIdeal', 'Column4', 'Column6', 'Column11'),
     'Fscore': ('fScore', 'OPERAÇÃO', 'RN', 'TASK FAT'),
-    'fCoberturaPureGold': ('fCoberturaVerdes', 'Revendas', 'Setor', 'COB STE PG E COR 600', 'Cob STE PG 600 OW'),
-    'fVolumesNabZero': ('fVolumesPatosSume', 'Operação', 'Setor', 'Volume TT NAB ZERO', 'Volume TT RGB'),
     'fGiro': ('fGiroSOPI', 'UNB', 'COD RN', 'Quantidade de Giro OK'),
     'fVendendoComBees': ('fVendabees', 'UNB', 'RN', 'Visitas Efetivas', 'Aba Presentinho'),
     'fScoreIndependente': ('fScore100Independente_', 'OPERAÇÃO', 'SETOR', 'Pontos Total'),
@@ -27,6 +25,7 @@ for nome in ('dClientes','dSetores'):
 
 VENDAS = ROOT / 'Fato' / '03.02.37' / '03.02.37.csv'
 CESTAS = ROOT / 'Dimensão' / 'dProdutos' / 'Cesta de Produtos.xlsx'
+PRODUTOS = ROOT / 'Dimensão' / 'dProdutos' / '01.11.CSV'
 
 
 def cervejas(arquivo=CESTAS):
@@ -39,25 +38,40 @@ def cervejas(arquivo=CESTAS):
     return {int(c): str(n).strip() for c, n in zip(codigos, df['Nome Produto']) if pd.notna(c)}
 
 
+def numero_br(serie):
+    return pd.to_numeric(serie.astype(str).str.strip().str.replace('.', '', regex=False).str.replace(',', '.'), errors='coerce')
+
+
 def vendas_mes(arquivo=VENDAS):
-    """PDV, produto e descrição vendidos no mês da liga (03.02.37), com cópia local por versão do arquivo."""
+    """Vendas do mês da liga na 03.02.37: uma linha por setor da venda, PDV e produto, com a quantidade.
+
+    Notas de venda (operação 1) autorizadas, ativas ou emitidas (status A ou E), sem cancelamento.
+    A leitura completa leva alguns minutos; a cópia local vale enquanto o arquivo não mudar.
+    """
     st = arquivo.stat()
-    cache = Path(__file__).parent / '.tools' / f'vendas_{MES}.pkl'
+    cache = Path(__file__).parent / '.tools' / f'vendas_v2_{MES}.pkl'
     if cache.exists():
         dados = pd.read_pickle(cache)
         if dados.attrs.get('origem') == (st.st_mtime_ns, st.st_size):
             return dados
-    campos = ['Filial','Operacao .','Dt. Operacao','Status','Cliente','Produto','Descrição','Qtde','Status NF-e']
+    campos = ['Filial','Operacao .','Dt. Operacao','Status','Mot. Cancelamento','Cliente','Produto','Descrição','Qtde','Status NF-e','Setor']
     partes = []
-    for bloco in pd.read_csv(BytesIO(arquivo.read_bytes()), sep=';', encoding='cp1252', dtype={'Qtde': str},
-                             quoting=3, usecols=campos, chunksize=50000, decimal=','):
+    for bloco in pd.read_csv(BytesIO(arquivo.read_bytes()), sep=';', encoding='cp1252', dtype=str,
+                             quoting=3, usecols=campos, chunksize=50000):
+        qtde = numero_br(bloco.Qtde)
         vendas = bloco[bloco['Dt. Operacao'].str.endswith('/'+MES[4:]+'/'+MES[:4], na=False)
-                       & bloco['Operacao .'].eq(1) & bloco.Status.str.strip().eq('A')
+                       & pd.to_numeric(bloco['Operacao .'], errors='coerce').eq(1)
+                       & bloco.Status.str.strip().isin(['A','E'])
+                       & bloco['Mot. Cancelamento'].fillna('').str.strip().eq('')
                        & bloco['Status NF-e'].str.strip().isin(['Autorizada','Contingen/ Autorizada'])
-                       & pd.to_numeric(bloco.Qtde.astype(str).str.strip().str.replace(',','.'),errors='coerce').gt(0)].copy()
-        vendas['pdv'] = chave(vendas.Filial.map(FILIAIS), vendas.Cliente)
-        partes.append(vendas[['pdv','Produto','Descrição']].dropna().drop_duplicates())
-    dados = pd.concat(partes, ignore_index=True).drop_duplicates()
+                       & qtde.gt(0)]
+        revenda = pd.to_numeric(vendas.Filial, errors='coerce').map(FILIAIS)
+        partes.append(pd.DataFrame({'setor': chave(revenda, vendas.Setor), 'pdv': chave(revenda, vendas.Cliente),
+                                    'Produto': pd.to_numeric(vendas.Produto, errors='coerce'),
+                                    'Descrição': vendas['Descrição'].str.strip(), 'qtde': qtde[vendas.index]}))
+    dados = pd.concat(partes, ignore_index=True).dropna(subset=['setor','pdv','Produto'])
+    dados['Produto'] = dados.Produto.astype(int)
+    dados = dados.groupby(['setor','pdv','Produto'], as_index=False).agg({'Descrição':'first','qtde':'sum'})
     dados.attrs['origem'] = (st.st_mtime_ns, st.st_size)
     cache.parent.mkdir(exist_ok=True)
     dados.to_pickle(cache)
@@ -73,7 +87,7 @@ def compras_cooler(cooler, arquivo=VENDAS):
     if not alvos:
         return produtos
     vendas = vendas_mes(arquivo)
-    for pdv, codigo, nome in vendas[vendas.pdv.isin(alvos)].itertuples(index=False, name=None):
+    for pdv, codigo, nome in vendas.loc[vendas.pdv.isin(alvos), ['pdv','Produto','Descrição']].itertuples(index=False, name=None):
         if int(codigo) in nomes:
             produtos.setdefault(pdv,{})[int(codigo)] = nomes[int(codigo)] or nome.strip()
     return produtos
@@ -81,9 +95,9 @@ def compras_cooler(cooler, arquivo=VENDAS):
 
 def versao():
     from guarabira import PDF
-    arquivos = [FONTE,*BEES,*ARQUIVOS.values(),VENDAS,CESTAS,PDF]
+    arquivos = [FONTE,*BEES,*ARQUIVOS.values(),VENDAS,CESTAS,PRODUTOS,PDF]
     estados = [(p.name,st.st_mtime_ns,st.st_size) for p in arquivos for st in [p.stat()]]
-    return hashlib.sha256(repr(('agenda-v5', estados)).encode()).hexdigest(), max(e[1] for e in estados)/1e9
+    return hashlib.sha256(repr(('agenda-v6', estados)).encode()).hexdigest(), max(e[1] for e in estados)/1e9
 
 def chave(revenda, codigo):
     return revenda.astype('Int64').astype('string')+'_'+pd.to_numeric(codigo,errors='coerce').astype('Int64').astype('string')
@@ -115,8 +129,7 @@ def tabela(nome):
         df['Validada']=pd.to_numeric(df.Validada)
         return df
     _,origem,setor,*valores=PLANILHAS[nome]
-    aba='Planilha1' if nome in ('fVolumesNabZero','fCoberturaPureGold') else 'Export'
-    df=excel(ARQUIVOS[nome],aba)
+    df=excel(ARQUIVOS[nome])
     if nome=='fPortifolioIdeal':
         df.attrs['produtos']=list(df.columns)
         df.columns=[f'Column{i+1}' for i in range(len(df.columns))]

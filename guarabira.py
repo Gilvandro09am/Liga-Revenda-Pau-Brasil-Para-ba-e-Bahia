@@ -2,13 +2,15 @@
 
 O BI dessa liga não está disponível. As metas existem apenas no PDF publicado
 na pasta raiz das bases. Os realizados com fonte conhecida são calculados pelas
-mesmas bases das outras ligas, com as fórmulas do PBIX da liga. Os demais
-(sem base ou com regra desconhecida) usam o realizado do PDF e ficam marcados.
+mesmas bases das outras ligas, com as fórmulas do PBIX da liga. Pure Gold, Pure
+Gold OW, Tri Multipack e Distribuição LN saem da 03.02.37 (módulo volumes). Os
+demais (sem base ou com regra desconhecida) usam o realizado do PDF e ficam marcados.
 """
 import datetime
 import re
 
 from bases import ROOT, MES, PAINEL, pd
+import volumes
 
 REVENDA = 103658
 MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho',
@@ -21,12 +23,12 @@ LIGAS = {
     'Guarabira ON': [('Faturamento Score 5', 15, 'fat'), ('Portfólio Ideal', 15, 'port'),
                      ('Task de Cerveja', 20, 'cerveja'), ('Task NAB', 10, 'pdf'),
                      ('Marketplace', 10, 'mkt'), ('SKU/PDV', 15, 'sku'),
-                     ('Task de LN', 15, 'ln'), ('Pure Gold', 15, 'pdf')],
+                     ('Task de LN', 15, 'ln'), ('Pure Gold', 15, 'vendas')],
     'Guarabira OFF': [('Task de Cerveja', 15, 'cerveja'), ('Task NAB', 10, 'pdf'),
                       ('Marketplace', 10, 'mkt'), ('SKU/PDV', 10, 'sku'),
-                      ('Task de Match', 15, 'match'), ('Pure Gold OW', 10, 'pdf'),
-                      ('Tri Multipack', 15, 'pdf'), ('Loja Ideal', 15, 'loja'),
-                      ('Distribuição LN', 15, 'pdf')],
+                      ('Task de Match', 15, 'match'), ('Pure Gold OW', 10, 'vendas'),
+                      ('Tri Multipack', 15, 'vendas'), ('Loja Ideal', 15, 'loja'),
+                      ('Distribuição LN', 15, 'vendas')],
 }
 # Desempate do PDF: %Atg do Score 5 (ON) e da Cobertura Tri Multipack (OFF).
 DESEMPATE = {'Guarabira ON': ('Faturamento Score 5', 'Portfólio Ideal'), 'Guarabira OFF': ('Tri Multipack',)}
@@ -62,7 +64,7 @@ def ler_pdf(arquivo=PDF):
     return resultado
 
 
-def realizados(bees, score, portfolio, loja):
+def realizados(bees, score, portfolio, loja, vendas):
     """Realizado por setor (número do setor) com as fórmulas do PBIX da liga."""
     b = bees[bees.idPdv.str.startswith(f'{REVENDA}_', na=False)].copy()
     setor = pd.to_numeric(b.Setor, errors='coerce').astype('Int64')
@@ -74,6 +76,10 @@ def realizados(bees, score, portfolio, loja):
 
     def da_revenda(df):
         return df[df.idSetor.str.startswith(f'{REVENDA}_', na=False)]
+
+    def da_setor(serie):
+        serie = serie[serie.index.str.startswith(f'{REVENDA}_')]
+        return serie.groupby(serie.index.str.split('_').str[1].astype(int)).sum()
 
     def por_setor(df, coluna):
         df = da_revenda(df)
@@ -91,20 +97,22 @@ def realizados(bees, score, portfolio, loja):
         'fat': por_setor(score, 'TASK FAT'),
         'port': por_setor(portfolio, 'Column11'),
         'loja': por_setor(loja, 'Nº Lojas Ideal'),
+        # Coberturas e distribuições da 03.02.37, pelo setor da venda.
+        **{nome: da_setor(volumes.realizado(vendas, grupo)) for nome, grupo in volumes.GUARABIRA.items()},
     }
 
 
-def construir(bees, score, portfolio, loja, arquivo=PDF):
+def construir(bees, score, portfolio, loja, vendas, arquivo=PDF):
     """Retorna {liga: [vendedores]} no formato das outras ligas e a data do PDF."""
     pdf = ler_pdf(arquivo)
-    real = realizados(bees, score, portfolio, loja)
+    real = realizados(bees, score, portfolio, loja, vendas)
     ligas = {}
     for liga, colunas in LIGAS.items():
         linhas = []
         for setor, dados in pdf[liga].items():
             itens = []
             for (nome, peso, fonte), (meta, real_pdf) in zip(colunas, dados['kpis']):
-                valor = real_pdf if fonte == 'pdf' else float(real[fonte].get(setor, 0))
+                valor = real_pdf if fonte == 'pdf' else float(real[nome if fonte == 'vendas' else fonte].get(setor, 0))
                 item = dict(name=nome, value=valor, goal=meta, w=peso, won=meta > 0 and valor >= meta)
                 if fonte == 'pdf':
                     item['src'] = 'PDF'

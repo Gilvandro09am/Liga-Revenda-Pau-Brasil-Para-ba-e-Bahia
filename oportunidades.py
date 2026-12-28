@@ -78,7 +78,7 @@ def mix(r, produtos):
     return ('Falta 1 SKU' if total==1 else f'Faltam {total} SKUs'), total, dict(tipo='cestas', itens=cestas)
 
 
-def construir(setores, clientes, bees, filtros_bees, giro, cooler, aderencia, score, portfolio, compras):
+def construir(setores, clientes, bees, filtros_bees, giro, cooler, aderencia, score, portfolio, compras, vendas=()):
     cadastro = clientes.set_index('idPDV')
     agenda = {str(r['sector']): {} for r in setores.values()}
     permitidos = {k:{i['name'] for i in r['items']} for k,r in setores.items()}
@@ -144,4 +144,7 @@ def construir(setores, clientes, bees, filtros_bees, giro, cooler, aderencia, sc
         detalhe,gap,extra = mix(r,portfolio.attrs['produtos'])
         incluir(r.idSetor,str(r.Column7).split('_')[-1],('Score 5 TT','Portfólio Ideal'),'Portfólio ideal pendente',
                 nome=r.Column9,visita=r.Column10,detalhe=detalhe,gap=gap,extra=extra)
+    # Volumes, coberturas e distribuições da 03.02.37: PDVs positivados sem cobertura ou com SKUs faltando.
+    for k, pdv, indicador, tarefa, detalhe, gap, extra in vendas:
+        incluir(k, pdv, indicador, tarefa, detalhe=detalhe, gap=gap, extra=extra)
     return agenda
