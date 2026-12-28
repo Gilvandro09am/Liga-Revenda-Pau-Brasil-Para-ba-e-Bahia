@@ -25,13 +25,17 @@ for route,status in [('/',200),('/dados.js',200),('/versao',200),('/img/pau-bras
         groups=dados['groups']
         agenda=dados['agenda']
         assert len(agenda)==sum(map(len,groups.values()))
-        for rows,n,total in zip(groups.values(),[15,17,11],[120,100,100]):
+        esperado={'Patos':(15,120),'Sousa':(17,100),'Segmentado':(11,100),'Guarabira ON':(14,115),'Guarabira OFF':(3,115)}
+        assert set(groups)==set(esperado)
+        for liga,rows in groups.items():
+            n,total=esperado[liga]
             assert len(rows)==n
             for r in rows:
                 indicadores={i['name'] for i in r['items']}
                 for codigo,cliente in agenda[str(r['sector'])].items():
                     assert codigo.isdigit() and cliente['nome'] and cliente['tarefas']
                     for nome,texto,dia,historico,detalhe,gap,extra in cliente['tarefas']:
+                        assert len(str(r['sector']))==3
                         assert isinstance(detalhe,str) and (gap is None or gap >= 0)
                         assert nome in indicadores and texto and isinstance(historico,bool)
                         assert extra is None or extra['tipo'] in ('valores','cestas','lista')
@@ -52,6 +56,8 @@ for route,status in [('/',200),('/dados.js',200),('/versao',200),('/img/pau-bras
                             date.fromisoformat(dia)
                 assert sum(i['w'] for i in r['items'])==total
                 assert sum(i['w'] for i in r['items'] if i['value']>=i['goal']>0)==r['points']
-                assert r['rank']==1+len(set(x['score'] for x in rows if x['score']>r['score'])) if total==120 else r['rank']==1+sum(x['score']>r['score'] for x in rows)
+                assert r['rank']==1+len(set(x['score'] for x in rows if x['score']>r['score'])) if liga=='Patos' else r['rank']==1+sum(x['score']>r['score'] for x in rows)
+                if liga.startswith('Guarabira'):
+                    assert all(i.get('src') in (None,'PDF') for i in r['items'])
 server.shutdown()
 print('OK')

@@ -14,8 +14,16 @@ def filtros(b):
         'Marketplace': b['Cluster Primário'].eq('Marketplace'),
         'Task NAB': b.Categoria.str.contains('NAB', case=False, na=False) &
                     b['Cluster Primário'].str.contains('Desenvolvimento de Portfólio', case=False, na=False),
-        'SKU/PDV': sku_pdv(b)
+        'SKU/PDV': sku_pdv(b),
+        # Indicadores da liga de Guarabira, com as fórmulas do PBIX da liga.
+        'Task de Cerveja': portfolio_dp(b) & b.Categoria.str.contains('beer', case=False, na=False),
+        'Task de Match': portfolio_dp(b) & b.Categoria.str.contains('match', case=False, na=False),
+        'Task de LN': b['Texto da Tarefa'].str.contains(r'\bLN\b|LONG ?NECK', case=False, na=False)
     }
+
+
+def portfolio_dp(b):
+    return b['Cluster Primário'].str.contains('Desenvolvimento de Portfólio', case=False, na=False)
 
 
 def numero(n):
@@ -76,7 +84,10 @@ def construir(setores, clientes, bees, filtros_bees, giro, cooler, aderencia, sc
     permitidos = {k:{i['name'] for i in r['items']} for k,r in setores.items()}
 
     def incluir(k, codigo, indicador, tarefa, dia='', nome='', visita='', historico=False, detalhe='', gap=None, extra=None):
-        if indicador not in permitidos.get(k, ()) or pd.isna(codigo):
+        # Um indicador pode ter outro nome em cada liga, ex.: Score 5 TT ou Faturamento Score 5.
+        opcoes = [indicador] if isinstance(indicador, str) else indicador
+        indicador = next((i for i in opcoes if i in permitidos.get(k, ())), None)
+        if indicador is None or pd.isna(codigo):
             return
         codigo = str(int(codigo))
         chave = k.split('_')[0]+'_'+codigo
@@ -93,7 +104,9 @@ def construir(setores, clientes, bees, filtros_bees, giro, cooler, aderencia, sc
         pdvs[codigo]['tarefas'].append([indicador, tarefa, dia, bool(historico), detalhe, gap, extra])
 
     for nome, mascara in filtros_bees.items():
-        base = bees[mascara & bees.idSetor.isin(setores)].copy()
+        # Só os setores que têm o indicador na liga. Evita percorrer tarefas de outras revendas.
+        alvo = [k for k, nomes in permitidos.items() if nome in nomes]
+        base = bees[mascara & bees.idSetor.isin(alvo)].copy()
         base['texto'] = base['Texto da Tarefa'].fillna(nome).str.strip()
         # Uma ocorrência concluída depois da visita retira a sugestão da próxima rota.
         fechada = base.Completa.gt(0) | base.Validada.gt(0)
@@ -125,10 +138,10 @@ def construir(setores, clientes, bees, filtros_bees, giro, cooler, aderencia, sc
                 nome=r['Nome PDV'],visita=r['Frequência Visita'])
     for _,r in score[score['TASK FAT'].eq(0) & score['POSSUI TASK'].eq('S')].iterrows():
         detalhe,extra = faturamento(r['META TASK'],r['REAL TASK'])
-        incluir(r.idSetor,str(r['CHAVE PDV']).split('_')[-1],'Score 5 TT','Task de faturamento pendente',
+        incluir(r.idSetor,str(r['CHAVE PDV']).split('_')[-1],('Score 5 TT','Faturamento Score 5'),'Task de faturamento pendente',
                 nome=r['NOME PDV'],visita=r.VISITA,detalhe=detalhe,extra=extra)
     for _,r in portfolio[portfolio.Column11.eq(0)].iterrows():
         detalhe,gap,extra = mix(r,portfolio.attrs['produtos'])
-        incluir(r.idSetor,str(r.Column7).split('_')[-1],'Score 5 TT','Portfólio ideal pendente',
+        incluir(r.idSetor,str(r.Column7).split('_')[-1],('Score 5 TT','Portfólio Ideal'),'Portfólio ideal pendente',
                 nome=r.Column9,visita=r.Column10,detalhe=detalhe,gap=gap,extra=extra)
     return agenda

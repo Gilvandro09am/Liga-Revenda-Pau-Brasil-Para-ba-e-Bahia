@@ -11,6 +11,7 @@ def count(df):
     return df.groupby('idSetor').size()
 b=table('fBeesForce')
 import oportunidades
+import guarabira
 clientes=table('dClientes')
 portfolio=table('fPortifolioIdeal')
 selecao=oportunidades.filtros(b)
@@ -69,6 +70,11 @@ for r in table('dSetores').dropna(subset=['GV','Setor']).itertuples():
         raise ValueError(f'Confira vendedor e metas do setor {r.Setor}')
     groups[league].append(dict(name=str(r.Vendedor).strip(),sector=int(r.Setor),items=items,points=points,score=float(points+(actual/target if target else 0))))
     setores[key]=groups[league][-1]
+guarabira_ligas,guarabira_data=guarabira.construir(b,f,portfolio,table('fLojaIdeal'))
+for league,rows in guarabira_ligas.items():
+    groups[league]=rows
+    for r in rows:
+        setores[r.pop('idSetor')]=r
 agenda=oportunidades.construir(setores,clientes,b,selecao,g,c,a,f,portfolio,compras_cooler(c))
 for league,rows in groups.items():
     rows.sort(key=lambda x:-x['score'])
@@ -78,15 +84,15 @@ for league,rows in groups.items():
     print(league,len(rows),[r['points'] for r in rows],sum(x['goal']<=0 for r in rows for x in r['items']))
 if versao()[0]!=version:
     raise ValueError("Bases alteradas durante a leitura")
-data=dict(version=version,date=datetime.datetime.fromtimestamp(stamp).strftime('%d/%m/%Y às %H:%M'),groups=groups,agenda=agenda)
+data=dict(version=version,date=datetime.datetime.fromtimestamp(stamp).strftime('%d/%m/%Y às %H:%M'),groups=groups,agenda=agenda,guarabira=dict(pdf=guarabira_data))
 
 destino=pathlib.Path('dados.js')
 referencia=pathlib.Path(sys.argv[2]) if len(sys.argv)==3 and sys.argv[1]=='--conferir' else destino
 anterior=json.loads(referencia.read_bytes().split(b'=',1)[1])['groups'] if referencia.exists() else None
 for liga,rows in groups.items():
-    if len(rows)!={'Patos':15,'Sousa':17,'Segmentado':11}[liga]:
+    if len(rows)!={'Patos':15,'Sousa':17,'Segmentado':11,'Guarabira ON':14,'Guarabira OFF':3}[liga]:
         raise ValueError(f'Confira participantes em {liga}')
-    if anterior and sorted(r['sector'] for r in rows)!=sorted(r['sector'] for r in anterior[liga]):
+    if anterior and liga in anterior and sorted(r['sector'] for r in rows)!=sorted(r['sector'] for r in anterior[liga]):
         raise ValueError(f'Setores divergentes em {liga}')
 conteudo='window.liga='+json.dumps(data,allow_nan=False,separators=(',',':'))
 if '--conferir' in sys.argv:

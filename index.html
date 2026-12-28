@@ -188,6 +188,7 @@ td.pos span{display:inline-grid;place-items:center;min-width:38px;height:28px;bo
 td.pct{text-align:center}
 td.pct>span{display:inline-block;min-width:64px;padding:4px 8px;border-radius:999px;font-weight:700;background:color-mix(in srgb,currentColor 14%,transparent)}
 td.pct button{color:inherit;font-weight:700}
+td.pct sup{font-size:9px;letter-spacing:.5px;opacity:.75}
 .board small{color:#aab2e6}
 @media(min-width:801px){tbody td:nth-child(3),thead tr:first-child th:nth-child(3){box-shadow:2px 0 #30536b}}
 main{color:#141a3f}
@@ -248,9 +249,13 @@ const $=s=>document.querySelector(s),esc=s=>s.replaceAll('&','&amp;').replaceAll
 const ordem={
  Patos:['Marketplace','SKU/PDV','Score 5 TT','NAB Zero','Pure Gold','Oferta de pontos','SKU Cooler','Volume RGB','Aderência'],
  Sousa:['Marketplace','Task NAB','SKU/PDV','Score 5 TT','Oferta de pontos','NAB Zero','Pure Gold','Giro'],
- Segmentado:['Task NAB','NAB Zero','Score independente','Pure Gold OW','Oferta de pontos','Loja Ideal']
+ Segmentado:['Task NAB','NAB Zero','Score independente','Pure Gold OW','Oferta de pontos','Loja Ideal'],
+ 'Guarabira ON':['Faturamento Score 5','Portfólio Ideal','Task de Cerveja','Task NAB','Marketplace','SKU/PDV','Task de LN','Pure Gold'],
+ 'Guarabira OFF':['Task de Cerveja','Task NAB','Marketplace','SKU/PDV','Task de Match','Pure Gold OW','Tri Multipack','Loja Ideal','Distribuição LN']
 };
-const titulo=x=>({'Marketplace':'Task MKT','Pure Gold':'Stella PG e Corona 600','Pure Gold OW':'Stella PG e Corona 600 (OW)','Giro':'Giro SOPI','SKU Cooler':'SKU/PDV com cooler','Aderência':'Aderência política comercial','Score 5 TT':'Score 5 · Fat e portfólio ideal'}[x.name]||x.name);
+const titulo=x=>({'Marketplace':'Task MKT','Pure Gold':'Stella PG e Corona 600','Pure Gold OW':'Stella PG e Corona 600 (OW)','Giro':'Giro SOPI','SKU Cooler':'SKU/PDV com cooler','Aderência':'Aderência política comercial','Score 5 TT':'Score 5 · Fat e portfólio ideal','Portfólio Ideal':'Portfólio Ideal Score 5','Tri Multipack':'Cobertura Tri Multipack','Distribuição LN':'Distribuição de LN'}[x.name]||x.name);
+const guarabira=g=>String(g).startsWith('Guarabira');
+const fontePDF=x=>x.src==='PDF'?' · PDF '+(liga.guarabira?.pdf||''):'';
 for(const [g,rows] of Object.entries(liga.groups)){
  for(const r of rows) r.items.sort((a,b)=>ordem[g].indexOf(a.name)-ordem[g].indexOf(b.name));
 }
@@ -260,7 +265,7 @@ function valores(x){
  const pct=inteiro(value/goal*100)+'%';
  if(name==='Aderência')return [inteiro(goal*100)+'%',inteiro(value*100)+'%','—',pct];
  let gap=value-goal;
- if(['SKU/PDV','Task NAB','Volume RGB','Pure Gold OW'].includes(name))gap=-gap;
+ if(!guarabira(group)&&['SKU/PDV','Task NAB','Volume RGB','Pure Gold OW'].includes(name))gap=-gap;
  if(group==='Segmentado' && name==='Task NAB')gap=Math.max(0,gap);
  const numero=n=>fmt(Math.round((Math.abs(n)+1e-10)*100)/100*Math.sign(n));
  return [inteiro(goal),numero(value),numero(gap),pct];
@@ -287,8 +292,8 @@ function render(){
  const top=priorizar(rota,i.name)[0];
  const dica=!detalhePDV.includes(i.name)?'<small>Somente total do setor</small>':
   `<button class="agendaBtn" data-kpi="${esc(i.name)}">Hoje · ${top?esc(top.p.nome)+' · '+esc([top.foco[0][4],top.foco[0][1]].filter(Boolean).join(' · ')):'Sem pendências na rota · Ver outras datas'}</button>`;
- return `<div class="metric ${i.won?'won':''}"><div class="line"><b>${titulo(i)}</b><span>${i.won?'✓ +':''}${i.w} pts</span></div><div class="track"><div style="width:${Math.min(pct,100)}%"></div></div><div class="line"><small>Meta ${meta} · Real ${real} · ${atingimento}</small><small class="${i.won?'good':''}">${i.won?'Atingida':'Falta '+(i.name==='Aderência'?fmt((i.goal-i.value)*100)+' p.p.':unit(i.goal-i.value))}</small></div>${dica}</div>`
- }).join('')}<p class="sub">Cada meta atingida vale o peso integral. Para classificar, a liga soma aos pontos o atingimento de ${group==='Patos'?'VendeBees dividido por 1.000':'Marketplace em valor decimal'}.</p></div>`;
+ return `<div class="metric ${i.won?'won':''}"><div class="line"><b>${titulo(i)}</b><span>${i.won?'✓ +':''}${i.w} pts</span></div><div class="track"><div style="width:${Math.min(pct,100)}%"></div></div><div class="line"><small>Meta ${meta} · Real ${real} · ${atingimento}${fontePDF(i)}</small><small class="${i.won?'good':''}">${i.won?'Atingida':'Falta '+(i.name==='Aderência'?fmt((i.goal-i.value)*100)+' p.p.':unit(i.goal-i.value))}</small></div>${dica}</div>`
+ }).join('')}<p class="sub">Cada meta atingida vale o peso integral. ${guarabira(group)?'Desempate pelo %Atg '+(group==='Guarabira ON'?'do Score 5 (faturamento + portfólio)':'da Cobertura Tri Multipack')+'. Pontuação mínima para receber: 70 pontos.':'Para classificar, a liga soma aos pontos o atingimento de '+(group==='Patos'?'VendeBees dividido por 1.000':'Marketplace em valor decimal')+'.'}</p></div>`;
  for(const btn of document.querySelectorAll('aside [data-kpi]'))btn.onclick=()=>abrirAgenda(r,btn.dataset.kpi);
  $('#agendaFicha').onclick=()=>abrirAgenda(r);
  $('#back').onclick=()=>{home();$('#list [aria-pressed=true]').focus()};
@@ -329,7 +334,7 @@ function priorizar(rows,kpi){
   b.metas.size-a.metas.size||saldoTarefa(a.foco[0])-saldoTarefa(b.foco[0])||
   b.foco.length-a.foco.length||a.p.nome.localeCompare(b.p.nome,'pt-BR'));
 }
-const corKPI={'Marketplace':'#3d4fd1','SKU/PDV':'#0f8f86','Score 5 TT':'#c2307a','SKU Cooler':'#0a7cc0','Aderência':'#8b3fd9','Task NAB':'#1d9a4a','Giro':'#d0244f'};
+const corKPI={'Marketplace':'#3d4fd1','SKU/PDV':'#0f8f86','Score 5 TT':'#c2307a','Faturamento Score 5':'#c2307a','Portfólio Ideal':'#a0357f','SKU Cooler':'#0a7cc0','Aderência':'#8b3fd9','Task NAB':'#1d9a4a','Giro':'#d0244f','Task de Cerveja':'#b8860b','Task de Match':'#6d4bd6','Task de LN':'#2a7fb8'};
 const cor=name=>corKPI[name]||'#6b74b8';
 function abrirAgenda(r,indicador=''){
  const rows=liga.groups[group];
@@ -342,7 +347,7 @@ function abrirAgenda(r,indicador=''){
  listarAgenda(true);
  $('#agenda').showModal();$('#agMain').scrollTop=0;
 }
-const detalhePDV=['Marketplace','Task NAB','SKU/PDV','Score 5 TT','Aderência','Giro','SKU Cooler'];
+const detalhePDV=['Marketplace','Task NAB','SKU/PDV','Score 5 TT','Aderência','Giro','SKU Cooler','Faturamento Score 5','Portfólio Ideal','Task de Cerveja','Task de Match','Task de LN'];
 const dataVisita=d=>d==='?'?'Sem data':new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'});
 const plural=(n,um,varios)=>n+' '+(n===1?um:varios);
 function detalheExtra(extra){
@@ -513,18 +518,18 @@ function board(){
  items.map(({i})=>{
  const x=r.items[i],pct=x.value/x.goal*100;
  const [meta,real,gap,atingimento]=valores(x);
- return `<td>${meta}</td><td>${real}</td><td>${gap}</td><td class="pct"><span style="color:${x.won?'#72e7a2':pct>=50?'#ffda79':'#ff947e'}">${detalhePDV.includes(x.name)?`<button data-i="${i}" title="Ver oportunidades de hoje">${atingimento} ↗</button>`:atingimento}</span></td>`
+ return `<td>${meta}</td><td>${real}</td><td>${gap}</td><td class="pct"${x.src?` title="Realizado do PDF de ${liga.guarabira?.pdf||''}"`:''}><span style="color:${x.won?'#72e7a2':pct>=50?'#ffda79':'#ff947e'}">${x.src?'<sup>PDF</sup> ':''}${detalhePDV.includes(x.name)?`<button data-i="${i}" title="Ver oportunidades de hoje">${atingimento} ↗</button>`:atingimento}</span></td>`
  }).join('');
  for(const btn of tr.querySelectorAll('[data-i]'))btn.onclick=()=>abrirAgenda(r,r.items[btn.dataset.i].name);
  tr.querySelector('button').onclick=()=>{mode(true);$('main input').value='';selected=r;render();document.body.classList.add('detail');scrollTo(0,0)};
  });
  if(!data.length)body.insertRow().insertCell().outerHTML='<td style="color:white" colspan="40">Nenhum vendedor encontrado.</td>';
- $('#note').textContent=data.length+' de '+rows.length+' setores · Posição e pontos da liga · Gap segue o PDF. Em SKU/PDV, Task NAB, RGB e PG (OW), é meta menos real. Task NAB da Liga OFF limita o mínimo a zero. Nos demais, é real menos meta. Aderência não tem Gap. Percentuais usam valores sem arredondar. Selecione um nome para abrir a ficha.';
+ $('#note').textContent=guarabira(group)?data.length+' de '+rows.length+' setores · Metas do PDF da liga ('+(liga.guarabira?.pdf||'')+'). Realizados calculados pelas bases com as fórmulas da liga; os marcados com PDF (Task NAB, coberturas, Tri Multipack e Distribuição de LN) vêm do PDF por não terem base. Gap é real menos meta. Desempate pelo %Atg '+(group==='Guarabira ON'?'do Score 5':'da Tri Multipack')+'. Selecione um nome para abrir a ficha.':data.length+' de '+rows.length+' setores · Posição e pontos da liga · Gap segue o PDF. Em SKU/PDV, Task NAB, RGB e PG (OW), é meta menos real. Task NAB da Liga OFF limita o mínimo a zero. Nos demais, é real menos meta. Aderência não tem Gap. Percentuais usam valores sem arredondar. Selecione um nome para abrir a ficha.';
  $('.scroller').scrollTo(0,0);
 }
 $('#metric').onchange=()=>{$('.scroller').scrollLeft=0;board()};$('#search').oninput=board;
 function choose(g){home();$(".scroller").scrollLeft=0;group=g;selected=null;
- $('#heading').textContent='Liga '+(g==='Segmentado'?'OFF':'ON')+' · '+g;
+ $('#heading').textContent=guarabira(g)?'Liga '+g.split(' ')[1]+' · Guarabira':'Liga '+(g==='Segmentado'?'OFF':'ON')+' · '+g;
  $('#metric').innerHTML='<option value="-1">Todos os indicadores</option>'+liga.groups[g][0].items.map((x,i)=>`<option value="${i}">${titulo(x)}</option>`).join('');
  if(matchMedia('(max-width:800px)').matches)$('#metric').value='0';
  $('#search').value='';mode(false);board();$('main input').value='';for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',b.textContent===g);render()}

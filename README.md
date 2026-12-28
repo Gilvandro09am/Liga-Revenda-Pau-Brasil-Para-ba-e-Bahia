@@ -20,6 +20,12 @@ SKU/PDV, Task MKT, Task NAB, Giro, SKU Cooler, Aderência e Score 5 têm detalhe
 - `python validar.py` verifica as rotas, os pesos, os pontos e as posições da publicação local.
 - `python direto.py` força uma atualização. Evite executar ao mesmo tempo que o servidor.
 
-A temporada está configurada para dezembro, com 15 participantes em Patos, 17 em Sousa e 11 no Segmentado. Para mudar de mês, revise os arquivos, os participantes, as regras e os títulos das páginas.
+A temporada está configurada para dezembro, com 15 participantes em Patos, 17 em Sousa 11 no Segmentado, 14 em Guarabira ON e 3 em Guarabira OFF. Para mudar de mês, revise os arquivos, os participantes, as regras e os títulos das páginas.
+
+## Guarabira
+
+As ligas ON e OFF de Guarabira usam o PDF `Liga Pau Brasil Brejo - <Mês> - <Ano>.pdf` da pasta raiz das bases. O painel lê do PDF as metas e os nomes dos vendedores. Os realizados de Faturamento e Portfólio Score 5, Task de Cerveja, Task MKT, SKU/PDV TT, Task de Match, Task de LN e Loja Ideal são calculados pelas bases com as fórmulas da liga. A Task de LN conta as tarefas validadas com LN ou Long Neck no texto. Task NAB, as coberturas Stella PG, a Tri Multipack e a Distribuição de LN usam o realizado do PDF e aparecem marcadas com PDF. Atualize o PDF para renovar esses valores. Inclua `'PAU BRASIL GUARABIRA'` em `NOMES` no `config_local.py`.
+
+A leitura da 03.02.37 fica guardada em `.tools` e só é refeita quando o arquivo muda.
 
 Em uma nova instalação, use Python 3.11 e `python -m pip install --no-user --target .tools -r requirements.txt`. Apenas os scripts antigos de consulta ao Power BI e a comparação isolada de metas usam `pbixray==0.15.6`.
