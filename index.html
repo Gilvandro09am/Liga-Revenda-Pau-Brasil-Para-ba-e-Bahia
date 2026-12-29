@@ -261,7 +261,6 @@ main input{background:#f1f2fa}
 #impressao td.pt{font-weight:800;font-size:13px;text-align:center;border-left:1px solid #31566f}
 #impressao td.pct span{display:inline-block;min-width:44px;text-align:center;padding:3px 6px;border-radius:999px;font-weight:700}
 #impressao .ok{color:#72e7a2;background:#72e7a226}#impressao .meio{color:#ffda79;background:#ffda7926}#impressao .baixo{color:#ff947e;background:#ff947e26}
-#impressao .rod{margin-top:9px;color:#9fb8cf;font-size:10px;white-space:normal}
 #impressao sup{font-size:7px;color:#9fd4ff}
 @media print{
  @page{size:A4 landscape;margin:0}
@@ -641,11 +640,10 @@ function paginaPDF(g){
    return '<td class="ini">'+meta+'</td><td>'+(x.src?'<sup>PDF</sup> ':'')+real+'</td><td>'+gap+'</td><td class="pct"><span class="'+(x.won?'ok':p>=50?'meio':'baixo')+'">'+pct+'</span></td>';
   }).join('')+'</tr>').join('');
   const [tipo,...local]=nomeLiga(g).split(' · ');
-  const regra=guarabira(g)?'Pontuação mínima para receber: 70 pontos. Metas do PDF da liga ('+(liga.guarabira?.pdf||'')+'). ':'';
   return '<div class="pg"><div class="folha"><div class="topo"><div class="marca"><img src="img/pau-brasil.png" alt=""><span>Dezembro 2026<br>Bases de '+esc(liga.date)+'</span></div>'+
    '<div class="titulo"><b>'+esc(tipo.toUpperCase())+'</b><small>'+esc(local.join(' · '))+' · '+rows.length+' vendedores · '+total+' pts</small><i></i></div>'+
    '<div class="desempate">Desempate = '+esc(desempatePDF[g]||'')+'</div></div>'+
-   '<div class="ajuste"><div class="painel"><table><thead>'+cab+'</thead><tbody>'+linhas+'</tbody></table></div></div><div class="rod">'+regra+'Cada meta atingida vale o peso integral. Volumes em hectolitros; coberturas e distribuições pela 03.02.37. % em verde: meta atingida · amarelo: 50% ou mais · vermelho: abaixo de 50%.</div></div></div>';
+   '<div class="ajuste"><div class="painel"><table><thead>'+cab+'</thead><tbody>'+linhas+'</tbody></table></div></div></div></div>';
  }finally{group=atual}
 }
 $('#pdfDlg').onclose=()=>{
@@ -662,7 +660,7 @@ function gerarPDF(escolhidas,imprimirAgora=true){
  const W=1123-52,H=793-44;
  for(const pg of caixa.querySelectorAll('.pg')){
   const t=pg.querySelector('.painel');
-  const livre=H-pg.querySelector('.topo').offsetHeight-14-pg.querySelector('.rod').offsetHeight-10;
+  const livre=H-pg.querySelector('.topo').offsetHeight-14;
   // zoom (e não transform) para a impressão do Chrome não cortar linhas.
   t.style.zoom=Math.min(1.2,W/t.offsetWidth,livre/t.offsetHeight);
  }
