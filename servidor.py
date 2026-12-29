@@ -17,7 +17,7 @@ def watch():
         time.sleep(60)
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        path=self.path.strip('/')
+        path=self.path.split('?',1)[0].strip('/')
         if path=='versao':
             data=version().encode()
             mime='text/plain'
