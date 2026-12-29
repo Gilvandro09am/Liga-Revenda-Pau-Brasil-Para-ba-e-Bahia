@@ -229,32 +229,36 @@ main input{background:#f1f2fa}
 #pdfDlg .pdf-f .ok{background:#2e3192;color:#fff}#pdfDlg .pdf-f .ok:disabled{opacity:.4;cursor:default}
 #pdfDlg .pdf-f .nao{background:#eef0fa;color:#2e3192}
 #impressao{display:none}
-/* Folha A4 deitada: 281 × 194 mm úteis (1062 × 733 px). Cada página recebe zoom para caber inteira. */
-#impressao,#impressao *{box-shadow:none!important;border-radius:0}
-#impressao{font:11px/1.25 system-ui,'Segoe UI',Arial,sans-serif;color:#0b1f33;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-#impressao .pg{width:1062px;overflow:hidden;background:#fff}
-#impressao .folha{width:max-content;min-width:100%;transform-origin:0 0}
-#impressao .topo{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#0b1140,#2e3192)!important;color:#fff;border-radius:6px!important;padding:8px 14px;margin:0 0 8px}
-#impressao .topo img{height:34px;filter:brightness(0) invert(1)}
-#impressao .topo b{font-size:19px;display:block;color:#fff}#impressao .topo small{color:#c9d3ff;font-size:11px}
-#impressao .topo .pts{margin-left:auto;text-align:right}
-#impressao table{width:100%;border-collapse:collapse;border-spacing:0;white-space:nowrap;font-size:11px;font-variant-numeric:tabular-nums;text-align:right;background:#fff}
-#impressao th,#impressao td{padding:4px 5px!important;border:0;border-bottom:1px solid #dfe3f0;background:#fff!important;color:#0b1f33!important;font-weight:400}
-#impressao thead{position:static}
-#impressao thead th{background:#e9ecfa!important;color:#1d2a6b!important;text-align:center;font-size:10px;font-weight:700;border-bottom:1px solid #b9c0e6;position:static}
-#impressao th.kpi{border-left:2px solid #8f9bd6;white-space:normal;line-height:1.15;max-width:120px}
-#impressao td.ini{border-left:2px solid #c5cbe8}
+/* Folha A4 deitada inteira (297 × 210 mm = 1123 × 794 px), fundo azul do painel. A tabela é ajustada para ocupar a folha. */
+#impressao,#impressao *{box-shadow:none!important;box-sizing:border-box}
+#impressao{font:11px/1.25 system-ui,'Segoe UI',Arial,sans-serif;color:#f4f8ff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#impressao .pg{width:1123px;height:793px;overflow:hidden;padding:30px 34px;position:relative;
+ background:radial-gradient(circle at 85% -20%,#2e3192 0,#13306b 38%,#0a2035 75%)!important}
+#impressao .folha{width:max-content;transform-origin:0 0}
+#impressao .topo{display:flex;align-items:center;gap:16px;padding:0 2px 12px;margin:0 0 12px;border-bottom:2px solid #4da3ff66}
+#impressao .topo img{height:40px;filter:brightness(0) invert(1)}
+#impressao .topo b{font-size:22px;display:block;color:#fff;letter-spacing:.2px}#impressao .topo small{color:#9fd4ff;font-size:12px}
+#impressao .topo .pts{margin-left:auto;text-align:right}#impressao .topo .pts b{font-size:18px}
+#impressao table{border-collapse:separate;border-spacing:0;white-space:nowrap;font-size:11px;font-variant-numeric:tabular-nums;text-align:right;border:1px solid #29506a;border-radius:10px;overflow:hidden}
+#impressao th,#impressao td{padding:4px 6px!important;border:0;border-bottom:1px solid #183649;background:#071b2c!important;color:#f4f8ff!important;font-weight:400;vertical-align:middle}
+#impressao thead th{background:#173952!important;color:#98e5ff!important;text-align:center;font-size:10px;font-weight:700;position:static}
+#impressao thead tr:last-child th{color:#cfe3f5!important;font-weight:600}
+#impressao th.kpi{border-left:1px solid #5689a7;white-space:normal;line-height:1.15;max-width:124px}
+#impressao td.ini{border-left:1px solid #31566f}
 #impressao td.nome{text-align:left;font-weight:600}
-#impressao td.pos{text-align:center;font-weight:800}
-#impressao td.pt{font-weight:800;font-size:12px;background:#eef1ff!important}
-#impressao tbody tr:nth-child(even) td{background:#f7f8fd!important}
-#impressao tbody tr:nth-child(even) td.pt{background:#e6eaff!important}
-#impressao td.w{color:#0f7a3d!important;font-weight:800}#impressao td.m{color:#9a6400!important;font-weight:700}#impressao td.r{color:#b3261e!important;font-weight:700}
-#impressao .rod{margin-top:6px;color:#5b6390;font-size:10px;white-space:normal}
-#impressao sup{font-size:7px;color:#5b6390}
+#impressao td.pos{text-align:center}
+#impressao td.pos span{display:inline-block;min-width:30px;padding:2px 6px;border-radius:999px;background:hsl(var(--h) 68% 67%);color:#06192c;font-weight:800}
+#impressao td.pt{font-weight:800;font-size:13px;color:#fff!important;background:#0f2a44!important;text-align:center}
+#impressao tbody tr:nth-child(even) td{background:#0b2438!important}
+#impressao tbody tr:nth-child(even) td.pt{background:#123250!important}
+#impressao tbody tr:last-child td{border-bottom:0}
+#impressao td.w{color:#72e7a2!important;font-weight:800}#impressao td.m{color:#ffda79!important;font-weight:700}#impressao td.r{color:#ff947e!important;font-weight:700}
+#impressao .rod{margin-top:10px;color:#9fb8cf;font-size:10px;white-space:normal}
+#impressao .rod b{color:#72e7a2}#impressao .rod i{color:#ffda79;font-style:normal}#impressao .rod u{color:#ff947e;text-decoration:none}
+#impressao sup{font-size:7px;color:#9fd4ff}
 @media print{
- @page{size:A4 landscape;margin:8mm}
- html,body{background:#fff!important}
+ @page{size:A4 landscape;margin:0}
+ html,body{background:#0a2035!important;margin:0!important;padding:0!important}
  body>*:not(#impressao){display:none!important}
  #impressao{display:block!important;position:static!important}
  #impressao .pg{break-after:page;page-break-after:always}#impressao .pg:last-child{break-after:auto;page-break-after:auto}
@@ -622,13 +626,13 @@ function paginaPDF(g){
  try{
   const rows=liga.groups[g],itens=rows[0].items,total=itens.reduce((a,i)=>a+i.w,0);
   const cab='<tr><th rowspan="2">Pos.</th><th rowspan="2">Setor</th><th rowspan="2">Vendedor</th><th rowspan="2">Pts</th>'+itens.map(x=>'<th class="kpi" colspan="3">'+esc(titulo(x))+' · '+x.w+' pts</th>').join('')+'</tr><tr>'+itens.map(()=>'<th class="kpi">Meta</th><th>Real</th><th>%</th>').join('')+'</tr>';
-  const linhas=rows.map(r=>'<tr><td class="pos">'+r.rank+'º</td><td>'+r.sector+'</td><td class="nome">'+esc(r.name)+'</td><td class="pt">'+r.points+'</td>'+r.items.map(x=>{
+  const linhas=rows.map(r=>'<tr><td class="pos"><span style="--h:'+(125*(1-(r.rank-1)/Math.max(1,rows.length-1)))+'">'+r.rank+'º</span></td><td>'+r.sector+'</td><td class="nome">'+esc(r.name)+'</td><td class="pt">'+r.points+'</td>'+r.items.map(x=>{
    const [meta,real,,pct]=valores(x),p=x.value/x.goal*100;
    return '<td class="ini">'+meta+'</td><td>'+(x.src?'<sup>PDF</sup> ':'')+real+'</td><td class="'+(x.won?'w':p>=50?'m':'r')+'">'+(x.won?'✓ ':'')+pct+'</td>';
   }).join('')+'</tr>').join('');
   const regra=guarabira(g)?'Desempate pelo %Atg '+(g==='Guarabira ON'?'do Score 5':'da Tri Multipack')+'. Pontuação mínima para receber: 70 pontos. Metas do PDF da liga ('+(liga.guarabira?.pdf||'')+').':'Cada meta atingida vale o peso integral.';
   return '<div class="pg"><div class="folha"><div class="topo"><img src="img/pau-brasil.png" alt=""><div><b>'+esc(nomeLiga(g))+'</b><small>Dezembro 2026 · Bases de '+esc(liga.date)+'</small></div><div class="pts"><b>'+rows.length+' vendedores</b><small>'+total+' pontos possíveis</small></div></div>'+
-   '<table><thead>'+cab+'</thead><tbody>'+linhas+'</tbody></table><div class="rod">✓ meta atingida · verde: atingida · amarelo: 50% ou mais · vermelho: abaixo de 50%. '+regra+' Volumes em hectolitros; coberturas e distribuições pela 03.02.37.</div></div></div>';
+   '<table><thead>'+cab+'</thead><tbody>'+linhas+'</tbody></table><div class="rod"><b>✓ verde: meta atingida</b> · <i>amarelo: 50% ou mais</i> · <u>vermelho: abaixo de 50%</u>. '+regra+' Volumes em hectolitros; coberturas e distribuições pela 03.02.37.</div></div></div>';
  }finally{group=atual}
 }
 $('#pdfDlg').onclose=()=>{
@@ -640,12 +644,19 @@ function gerarPDF(escolhidas,imprimirAgora=true){
  if(!escolhidas.length)return;
  const caixa=$('#impressao');
  caixa.innerHTML=escolhidas.map(paginaPDF).join('');
- // Mede fora da tela e reduz cada página para caber na largura e na altura da folha.
+ // Mede fora da tela e ajusta cada página para ocupar a folha: escala pela largura e, se sobrar altura, estica as linhas.
  caixa.style.cssText='display:block;position:absolute;left:-20000px;top:0';
+ const W=1123-68,H=793-60;
  for(const pg of caixa.querySelectorAll('.pg')){
-  const f=pg.firstElementChild,w=f.scrollWidth,h=f.scrollHeight;
-  const z=Math.min(1,1056/w,725/h);
-  f.style.transform='scale('+z+')';pg.style.height=Math.ceil(h*z)+'px';
+  const f=pg.firstElementChild,t=f.querySelector('table'),linhas=t.tBodies[0].rows.length;
+  const z=Math.min(1.6,W/f.scrollWidth,H/f.scrollHeight);
+  // Altura que sobra (em px antes da escala), repartida nas linhas até 3× a altura original.
+  const sobra=H/z-f.scrollHeight,linha=t.tBodies[0].rows[0].offsetHeight;
+  if(sobra>0)t.style.height=(t.offsetHeight+Math.min(sobra,linhas*linha*2))+'px';
+  t.style.width=(W/z)+'px';
+  f.style.transform='scale('+z+')';
+  // Ligas pequenas: centraliza na folha o que não ocupar a altura toda.
+  f.style.marginTop=Math.max(0,(H-f.scrollHeight*z)/2)+'px';
  }
  caixa.style.cssText='';
  const titulo0=document.title;
