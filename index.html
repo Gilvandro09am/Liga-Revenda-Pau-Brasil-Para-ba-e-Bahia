@@ -229,36 +229,43 @@ main input{background:#f1f2fa}
 #pdfDlg .pdf-f .ok{background:#2e3192;color:#fff}#pdfDlg .pdf-f .ok:disabled{opacity:.4;cursor:default}
 #pdfDlg .pdf-f .nao{background:#eef0fa;color:#2e3192}
 #impressao{display:none}
-/* Folha A4 deitada inteira (297 × 210 mm = 1123 × 794 px), fundo azul do painel. A tabela é ajustada para ocupar a folha. */
-#impressao,#impressao *{box-shadow:none!important;box-sizing:border-box}
-#impressao{font:11px/1.25 system-ui,'Segoe UI',Arial,sans-serif;color:#f4f8ff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-#impressao .pg{width:1123px;height:793px;overflow:hidden;padding:30px 34px;position:relative;
- background:radial-gradient(circle at 85% -20%,#2e3192 0,#13306b 38%,#0a2035 75%)!important}
-#impressao .folha{width:max-content;transform-origin:0 0}
-#impressao .topo{display:flex;align-items:center;gap:16px;padding:0 2px 12px;margin:0 0 12px;border-bottom:2px solid #4da3ff66}
-#impressao .topo img{height:40px;filter:brightness(0) invert(1)}
-#impressao .topo b{font-size:22px;display:block;color:#fff;letter-spacing:.2px}#impressao .topo small{color:#9fd4ff;font-size:12px}
-#impressao .topo .pts{margin-left:auto;text-align:right}#impressao .topo .pts b{font-size:18px}
-#impressao table{border-collapse:separate;border-spacing:0;white-space:nowrap;font-size:11px;font-variant-numeric:tabular-nums;text-align:right;border:1px solid #29506a;border-radius:10px;overflow:hidden}
-#impressao th,#impressao td{padding:4px 6px!important;border:0;border-bottom:1px solid #183649;background:#071b2c!important;color:#f4f8ff!important;font-weight:400;vertical-align:middle}
-#impressao thead th{background:#173952!important;color:#98e5ff!important;text-align:center;font-size:10px;font-weight:700;position:static}
-#impressao thead tr:last-child th{color:#cfe3f5!important;font-weight:600}
-#impressao th.kpi{border-left:1px solid #5689a7;white-space:normal;line-height:1.15;max-width:124px}
+/* PDF no estilo dos relatórios Power BI da liga: folha A4 deitada (1123 × 793 px), fundo azul, caixas por indicador. */
+#impressao,#impressao *{box-shadow:none;box-sizing:border-box}
+#impressao{font:11px/1.25 'Segoe UI',system-ui,Arial,sans-serif;color:#e8eef6;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#impressao .pg{width:1123px;height:793px;overflow:hidden;padding:22px 26px;background:#132840!important}
+#impressao .folha{width:100%}
+#impressao .ajuste .painel{margin:0 auto}
+#impressao .topo{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-bottom:14px}
+#impressao .marca{display:flex;align-items:center;gap:10px;color:#9fb8cf;font-size:11px}
+#impressao .marca img{height:38px;filter:brightness(0) invert(1)}
+#impressao .titulo{text-align:center}
+#impressao .titulo b{display:block;font-size:34px;font-weight:800;color:#fff;letter-spacing:.5px;line-height:1.1}
+#impressao .titulo small{display:block;font-size:13px;font-weight:700;color:#cfe3f5;letter-spacing:1.5px;text-transform:uppercase}
+#impressao .titulo i{display:block;height:3px;width:260px;margin:9px auto 0;border-radius:3px;background:linear-gradient(90deg,transparent,#3fd0ff,#e9fbff,#3fd0ff,transparent);box-shadow:0 0 14px #3fd0ff}
+#impressao .desempate{justify-self:end;border:1.5px solid #4da3ff;background:#0b1a2b;color:#fff;font-weight:700;font-size:10px;text-transform:uppercase;text-align:center;padding:9px 14px;max-width:230px;line-height:1.3}
+/* Tabela igual à do ranking do site. */
+#impressao .painel{width:max-content;border:1px solid #29506a;border-radius:12px;overflow:hidden;background:#071b2c}
+#impressao table{border-collapse:separate;border-spacing:0;white-space:nowrap;font-size:11.5px;font-variant-numeric:tabular-nums;text-align:right}
+#impressao th,#impressao td{padding:6px 5px;border:0;border-bottom:1px solid #183649;background:#071b2c;color:#f4f8ff;font-weight:400;vertical-align:middle}
+#impressao thead th{background:#173952;color:#f4f8ff;text-align:center;font-weight:700;font-size:11px}
+#impressao thead th.kpi{color:#98e5ff;border-left:1px solid #5689a7;font-size:11px}
+#impressao thead tr:last-child th{font-weight:600;color:#dbe9f5}
+#impressao thead tr:last-child th.ini{border-left:1px solid #5689a7}
 #impressao td.ini{border-left:1px solid #31566f}
-#impressao td.nome{text-align:left;font-weight:600}
-#impressao td.pos{text-align:center}
-#impressao td.pos span{display:inline-block;min-width:30px;padding:2px 6px;border-radius:999px;background:hsl(var(--h) 68% 67%);color:#06192c;font-weight:800}
-#impressao td.pt{font-weight:800;font-size:13px;color:#fff!important;background:#0f2a44!important;text-align:center}
-#impressao tbody tr:nth-child(even) td{background:#0b2438!important}
-#impressao tbody tr:nth-child(even) td.pt{background:#123250!important}
+#impressao tbody tr:nth-child(even) td{background:#0a2134}
 #impressao tbody tr:last-child td{border-bottom:0}
-#impressao td.w{color:#72e7a2!important;font-weight:800}#impressao td.m{color:#ffda79!important;font-weight:700}#impressao td.r{color:#ff947e!important;font-weight:700}
-#impressao .rod{margin-top:10px;color:#9fb8cf;font-size:10px;white-space:normal}
-#impressao .rod b{color:#72e7a2}#impressao .rod i{color:#ffda79;font-style:normal}#impressao .rod u{color:#ff947e;text-decoration:none}
+#impressao td.pos{text-align:center}
+#impressao td.pos span{display:inline-block;min-width:34px;padding:3px 7px;border-radius:6px;background:hsl(var(--h) 68% 67%);color:#06192c;font-weight:800}
+#impressao td.setor{color:#c9d8e6;text-align:center}
+#impressao td.nome{text-align:left;font-weight:700}
+#impressao td.pt{font-weight:800;font-size:13px;text-align:center;border-left:1px solid #31566f}
+#impressao td.pct span{display:inline-block;min-width:44px;text-align:center;padding:3px 6px;border-radius:999px;font-weight:700}
+#impressao .ok{color:#72e7a2;background:#72e7a226}#impressao .meio{color:#ffda79;background:#ffda7926}#impressao .baixo{color:#ff947e;background:#ff947e26}
+#impressao .rod{margin-top:9px;color:#9fb8cf;font-size:10px;white-space:normal}
 #impressao sup{font-size:7px;color:#9fd4ff}
 @media print{
  @page{size:A4 landscape;margin:0}
- html,body{background:#0a2035!important;margin:0!important;padding:0!important}
+ html,body{background:#132840!important;margin:0!important;padding:0!important}
  body>*:not(#impressao){display:none!important}
  #impressao{display:block!important;position:static!important}
  #impressao .pg{break-after:page;page-break-after:always}#impressao .pg:last-child{break-after:auto;page-break-after:auto}
@@ -354,7 +361,7 @@ function render(){
  const dica=!detalhePDV.includes(i.name)?'<small>Somente total do setor</small>':
   `<button class="agendaBtn" data-kpi="${esc(i.name)}">Hoje · ${top?esc(top.p.nome)+' · '+esc([top.foco[0][4],top.foco[0][1]].filter(Boolean).join(' · ')):'Sem pendências na rota · Ver outras datas'}</button>`;
  return `<div class="metric ${i.won?'won':''}"><div class="line"><b>${titulo(i)}</b><span>${i.won?'✓ +':''}${i.w} pts</span></div><div class="track"><div style="width:${Math.min(pct,100)}%"></div></div><div class="line"><small>Meta ${meta} · Real ${real} · ${atingimento}${fontePDF(i)}</small><small class="${i.won?'good':''}">${i.won?'Atingida':'Falta '+(i.name==='Aderência'?fmt((i.goal-i.value)*100)+' p.p.':unit(i.goal-i.value))}</small></div>${dica}</div>`
- }).join('')}<p class="sub">Cada meta atingida vale o peso integral. ${guarabira(group)?'Desempate pelo %Atg '+(group==='Guarabira ON'?'do Score 5 (faturamento + portfólio)':'da Cobertura Tri Multipack')+'. Pontuação mínima para receber: 70 pontos.':'Para classificar, a liga soma aos pontos o atingimento de '+(group==='Patos'?'VendeBees dividido por 1.000':'Marketplace em valor decimal')+'.'}</p></div>`;
+ }).join('')}<p class="sub">Cada meta atingida vale o peso integral. ${guarabira(group)?'Desempate pelo %Atg '+(group==='Guarabira ON'?'do Score 5 (faturamento + portfólio)':'da Cobertura Tri Multipack')+'. Pontuação mínima para receber: 70 pontos.':'Para classificar, a liga soma aos pontos o atingimento de '+(group==='Patos'?'VendeBees dividido por 1.000':group==='Sousa'?'aderência à política comercial em valor decimal':'Marketplace em valor decimal')+'.'}</p></div>`;
  for(const btn of document.querySelectorAll('aside [data-kpi]'))btn.onclick=()=>abrirAgenda(r,btn.dataset.kpi);
  $('#agendaFicha').onclick=()=>abrirAgenda(r);
  $('#back').onclick=()=>{home();$('#list [aria-pressed=true]').focus()};
@@ -621,18 +628,24 @@ $('#pdfLigas').innerHTML=Object.keys(liga.groups).map(g=>'<label><input type="ch
 $('#pdfLigas').onchange=()=>$('#pdfOk').disabled=!document.querySelector('#pdfLigas input:checked');
 for(const [rotulo,lista] of atalhosPDF){const b=document.createElement('button');b.type='button';b.textContent=rotulo;b.onclick=()=>marcarPDF(lista);$('#pdfAtalhos').append(b)}
 $('#pdfBtn').onclick=()=>{marcarPDF([group]);$('#pdfDlg').returnValue='';$('#pdfDlg').showModal()};
+const desempatePDF={'Patos':'VendeBees','Sousa':'%Aderência política comercial','Segmentado':'%Task de MKT','Guarabira ON':'%Atg Score 5','Guarabira OFF':'%Atg Tri Multipack'};
 function paginaPDF(g){
  const atual=group;group=g;
  try{
   const rows=liga.groups[g],itens=rows[0].items,total=itens.reduce((a,i)=>a+i.w,0);
-  const cab='<tr><th rowspan="2">Pos.</th><th rowspan="2">Setor</th><th rowspan="2">Vendedor</th><th rowspan="2">Pts</th>'+itens.map(x=>'<th class="kpi" colspan="3">'+esc(titulo(x))+' · '+x.w+' pts</th>').join('')+'</tr><tr>'+itens.map(()=>'<th class="kpi">Meta</th><th>Real</th><th>%</th>').join('')+'</tr>';
-  const linhas=rows.map(r=>'<tr><td class="pos"><span style="--h:'+(125*(1-(r.rank-1)/Math.max(1,rows.length-1)))+'">'+r.rank+'º</span></td><td>'+r.sector+'</td><td class="nome">'+esc(r.name)+'</td><td class="pt">'+r.points+'</td>'+r.items.map(x=>{
-   const [meta,real,,pct]=valores(x),p=x.value/x.goal*100;
-   return '<td class="ini">'+meta+'</td><td>'+(x.src?'<sup>PDF</sup> ':'')+real+'</td><td class="'+(x.won?'w':p>=50?'m':'r')+'">'+(x.won?'✓ ':'')+pct+'</td>';
+  const cab='<tr><th rowspan="2">Pos.</th><th rowspan="2">Setor</th><th rowspan="2" style="text-align:left">Vendedor</th><th rowspan="2">Pts</th>'+
+   itens.map(x=>'<th class="kpi" colspan="4">'+esc(titulo(x))+' · '+x.w+' pts</th>').join('')+'</tr><tr>'+
+   itens.map(()=>'<th class="ini">Meta</th><th>Real</th><th>Gap</th><th>%</th>').join('')+'</tr>';
+  const linhas=rows.map(r=>'<tr><td class="pos"><span style="--h:'+(125*(1-(r.rank-1)/Math.max(1,rows.length-1)))+'">'+r.rank+'º</span></td><td class="setor">'+r.sector+'</td><td class="nome">'+esc(r.name)+'</td><td class="pt">'+r.points+'</td>'+r.items.map(x=>{
+   const [meta,real,gap,pct]=valores(x),p=x.value/x.goal*100;
+   return '<td class="ini">'+meta+'</td><td>'+(x.src?'<sup>PDF</sup> ':'')+real+'</td><td>'+gap+'</td><td class="pct"><span class="'+(x.won?'ok':p>=50?'meio':'baixo')+'">'+pct+'</span></td>';
   }).join('')+'</tr>').join('');
-  const regra=guarabira(g)?'Desempate pelo %Atg '+(g==='Guarabira ON'?'do Score 5':'da Tri Multipack')+'. Pontuação mínima para receber: 70 pontos. Metas do PDF da liga ('+(liga.guarabira?.pdf||'')+').':'Cada meta atingida vale o peso integral.';
-  return '<div class="pg"><div class="folha"><div class="topo"><img src="img/pau-brasil.png" alt=""><div><b>'+esc(nomeLiga(g))+'</b><small>Dezembro 2026 · Bases de '+esc(liga.date)+'</small></div><div class="pts"><b>'+rows.length+' vendedores</b><small>'+total+' pontos possíveis</small></div></div>'+
-   '<table><thead>'+cab+'</thead><tbody>'+linhas+'</tbody></table><div class="rod"><b>✓ verde: meta atingida</b> · <i>amarelo: 50% ou mais</i> · <u>vermelho: abaixo de 50%</u>. '+regra+' Volumes em hectolitros; coberturas e distribuições pela 03.02.37.</div></div></div>';
+  const [tipo,...local]=nomeLiga(g).split(' · ');
+  const regra=guarabira(g)?'Pontuação mínima para receber: 70 pontos. Metas do PDF da liga ('+(liga.guarabira?.pdf||'')+'). ':'';
+  return '<div class="pg"><div class="folha"><div class="topo"><div class="marca"><img src="img/pau-brasil.png" alt=""><span>Dezembro 2026<br>Bases de '+esc(liga.date)+'</span></div>'+
+   '<div class="titulo"><b>'+esc(tipo.toUpperCase())+'</b><small>'+esc(local.join(' · '))+' · '+rows.length+' vendedores · '+total+' pts</small><i></i></div>'+
+   '<div class="desempate">Desempate = '+esc(desempatePDF[g]||'')+'</div></div>'+
+   '<div class="ajuste"><div class="painel"><table><thead>'+cab+'</thead><tbody>'+linhas+'</tbody></table></div></div><div class="rod">'+regra+'Cada meta atingida vale o peso integral. Volumes em hectolitros; coberturas e distribuições pela 03.02.37. % em verde: meta atingida · amarelo: 50% ou mais · vermelho: abaixo de 50%.</div></div></div>';
  }finally{group=atual}
 }
 $('#pdfDlg').onclose=()=>{
@@ -644,19 +657,14 @@ function gerarPDF(escolhidas,imprimirAgora=true){
  if(!escolhidas.length)return;
  const caixa=$('#impressao');
  caixa.innerHTML=escolhidas.map(paginaPDF).join('');
- // Mede fora da tela e ajusta cada página para ocupar a folha: escala pela largura e, se sobrar altura, estica as linhas.
+ // Mede fora da tela; reduz só o necessário para caber na folha e centraliza na largura, sem esticar linhas.
  caixa.style.cssText='display:block;position:absolute;left:-20000px;top:0';
- const W=1123-68,H=793-60;
+ const W=1123-52,H=793-44;
  for(const pg of caixa.querySelectorAll('.pg')){
-  const f=pg.firstElementChild,t=f.querySelector('table'),linhas=t.tBodies[0].rows.length;
-  const z=Math.min(1.6,W/f.scrollWidth,H/f.scrollHeight);
-  // Altura que sobra (em px antes da escala), repartida nas linhas até 3× a altura original.
-  const sobra=H/z-f.scrollHeight,linha=t.tBodies[0].rows[0].offsetHeight;
-  if(sobra>0)t.style.height=(t.offsetHeight+Math.min(sobra,linhas*linha*2))+'px';
-  t.style.width=(W/z)+'px';
-  f.style.transform='scale('+z+')';
-  // Ligas pequenas: centraliza na folha o que não ocupar a altura toda.
-  f.style.marginTop=Math.max(0,(H-f.scrollHeight*z)/2)+'px';
+  const t=pg.querySelector('.painel');
+  const livre=H-pg.querySelector('.topo').offsetHeight-14-pg.querySelector('.rod').offsetHeight-10;
+  // zoom (e não transform) para a impressão do Chrome não cortar linhas.
+  t.style.zoom=Math.min(1.2,W/t.offsetWidth,livre/t.offsetHeight);
  }
  caixa.style.cssText='';
  const titulo0=document.title;

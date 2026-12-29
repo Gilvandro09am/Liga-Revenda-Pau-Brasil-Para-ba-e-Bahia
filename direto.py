@@ -67,6 +67,9 @@ for r in table('dSetores').dropna(subset=['GV','Setor']).itertuples():
     _,actual,target=measure(0)
     if league=='Patos':
         actual,target=bonus.get(key,0),row['tarefa digitalização']*1000
+    elif league=='Sousa':
+        # Desempate de Sousa e Itaporanga: %Aderência à política comercial (PDF da liga).
+        _,actual,target=measure(list(metrics).index('Aderência'))
     if not str(r.Vendedor).strip() or any(x['goal']<=0 for x in items):
         raise ValueError(f'Confira vendedor e metas do setor {r.Setor}')
     groups[league].append(dict(name=str(r.Vendedor).strip(),sector=int(r.Setor),items=items,points=points,score=float(points+(actual/target if target else 0))))
