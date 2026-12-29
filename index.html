@@ -84,6 +84,7 @@ td,th{padding:10px 6px}table{font-size:13px}
 #agenda .kpi .falta{color:#ffa8a8;font-weight:700}
 #agenda .kpi.won .falta{color:var(--gold2)}
 #agenda .kpi .setor{display:block;color:#8e96c9;font-size:11px;margin-top:4px}
+#agenda .ag-csv{display:flex;gap:8px;margin:4px 0 0}#agenda .ag-csv button{flex:1;padding:10px 8px;border-radius:10px;background:#ffffff10;border:1px solid #4da3ff80;color:#e6e9ff;font-size:13px;font-weight:700}#agenda .ag-csv button:hover{background:#4da3ff;color:#0b1140}
 #agenda .ag-note{display:block;font-size:12px;line-height:1.55;color:#b6bde8;background:#ffffff08;border-left:3px solid var(--gold);padding:8px 10px;border-radius:0 8px 8px 0;margin:8px 0 0}
 #agenda .ag-days{position:sticky;top:0;z-index:3;display:flex;gap:8px;overflow-x:auto;padding:16px 0 14px;margin:0 -4px;background:linear-gradient(#0c1245 82%,#0c124500);scrollbar-width:thin;scrollbar-color:#2a3380 transparent}
 #agenda .ag-days button{flex:none;padding:9px 14px;border-radius:999px;background:#ffffff10;border:1px solid #ffffff2b;color:#e6e9ff;font-size:13px;font-weight:600;white-space:nowrap}
@@ -304,6 +305,7 @@ main input{background:#f1f2fa}
 <label hidden>Dia de visita<select id="dia"></select></label>
 <label>Buscar PDV<input id="pdv" type="search" placeholder="Nome ou código do PDV"></label>
 </div>
+<div class="ag-csv"><button type="button" id="csvVend" title="Oportunidades do vendedor no indicador escolhido">⬇ CSV do vendedor</button><button type="button" id="csvLiga" title="Oportunidades de todos os vendedores da liga no indicador escolhido">⬇ CSV da liga</button></div>
 <div id="resumo"></div>
 </div>
 <div class="ag-main" id="agMain"><div class="ag-days" id="agDias" role="group" aria-label="Dia de visita"></div><div id="visitas"></div></div>
@@ -574,6 +576,47 @@ $('#abrir').onclick=()=>{
  const r=$('main').hidden?(liga.groups[group].find(v=>norm(v.name+' '+v.sector).includes(norm($('#search').value.trim())))||liga.groups[group][0]):selected||liga.groups[group][0];
  abrirAgenda(r,$('main').hidden&&i>=0?r.items[i].name:'');
 };
+// CSV das oportunidades por KPI (separador ; e BOM para abrir direto no Excel).
+function textoExtra(extra,sector){
+ if(!extra)return ['','',''];
+ if(extra.tipo==='valores')return [extra.itens.map(([a,b])=>a+': '+b).join(' | '),'',''];
+ if(extra.tipo==='cestas')return [extra.itens.map(([c,m,r,f])=>c+': meta '+m+', comprou '+r+(f?', falta '+f:', completa')).join(' | '),
+  extra.itens.map(([c,,,,comp])=>comp.length?c+': '+comp.join(', '):'').filter(Boolean).join(' | '),
+  extra.itens.filter(x=>x[3]).map(([c,,,,,op])=>c+': '+(op.length?op.join(', '):'conferir mix')).join(' | ')];
+ if(extra.tipo==='lista')return ['',extra.titulo+': '+(extra.itens.join(', ')||'nenhuma'),''];
+ if(extra.tipo==='mix')return [extra.itens.map(([a,b])=>a+': '+b).join(' | '),extra.comprados.join(', '),
+  (liga.mix?.[sector]?.[extra.g]||[]).filter(n=>!extra.comprados.includes(n)).join(', ')];
+ return ['','',''];
+}
+function linhasCSV(r,filtro){
+ const linhas=[],status=new Map(r.items.map(i=>[i.name,i]));
+ for(const {cod,p,tarefas} of oportunidades(r)){
+  for(const [nome,tarefa,dia,,detalhe,gap,extra] of [...tarefas].sort((a,b)=>a[0].localeCompare(b[0])||saldoTarefa(a)-saldoTarefa(b))){
+   const i=status.get(nome);
+   if(!i||(filtro&&nome!==filtro))continue;
+   const [info,comprados,sugestao]=textoExtra(extra,r.sector);
+   linhas.push([nomeLiga(group),r.sector,r.name,titulo(i),i.won?'Atingida':'Em aberto',i.w,cod,p.nome,p.rota||'',
+    p.proxima?new Date(p.proxima+'T12:00:00').toLocaleDateString('pt-BR'):'',tarefa.trim(),detalhe||'',gap==null?'':String(gap).replace('.',','),
+    dia?new Date(dia+'T12:00:00').toLocaleDateString('pt-BR'):'',info,comprados,sugestao]);
+  }
+ }
+ return linhas;
+}
+function baixarCSV(todos){
+ const filtro=$('#indicador').value;
+ const vendedores=todos?liga.groups[group]:liga.groups[group].filter(v=>String(v.sector)===$('#vendedor').value);
+ const linhas=vendedores.flatMap(r=>linhasCSV(r,filtro));
+ if(!linhas.length){alert('Nenhuma oportunidade por PDV neste filtro.');return}
+ const cab=['Liga','Setor','Vendedor','Indicador','Status da meta','Pontos','Cód. PDV','PDV','Rota','Próxima visita','Oportunidade','Detalhe','Saldo','Registro BeesForce','Informações','Comprados no mês','Sugestão para colocar'];
+ const cel=v=>{v=String(v??'');return /[";\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const csv='\ufeff'+[cab,...linhas].map(l=>l.map(cel).join(';')).join('\r\n');
+ const nome=['oportunidades',nomeLiga(group),todos?'todos':vendedores[0].sector,filtro||'todos-indicadores',liga.date||hojeLocal()]
+  .map(x=>norm(String(x)).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')).join('_')+'.csv';
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=nome;
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+$('#csvVend').onclick=()=>baixarCSV(false);
+$('#csvLiga').onclick=()=>baixarCSV(true);
 for(const id of ['#vendedor','#indicador','#tipo'])$(id).onchange=()=>listarAgenda(true);
 $('#dia').onchange=()=>listarAgenda(false);
 $('#pdv').oninput=()=>listarAgenda(false);
