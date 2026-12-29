@@ -78,6 +78,10 @@ def mix(r, produtos):
     return ('Falta 1 SKU' if total==1 else f'Faltam {total} SKUs'), total, dict(tipo='cestas', itens=cestas)
 
 
+def reais(v):
+    return 'R$ '+f'{v:,.2f}'.replace(',','X').replace('.',',').replace('X','.')
+
+
 def construir(setores, clientes, bees, filtros_bees, giro, cooler, aderencia, score, portfolio, compras, vendas=()):
     cadastro = clientes.set_index('idPDV')
     agenda = {str(r['sector']): {} for r in setores.values()}
@@ -118,8 +122,22 @@ def construir(setores, clientes, bees, filtros_bees, giro, cooler, aderencia, sc
             detalhe,gap = saldo(meta,real)
             incluir(k,pdv,nome,tarefa,dia,historico=h,detalhe=detalhe,gap=gap)
 
-    for _,r in giro[giro.Categoria.isin(['SOPI','VISA']) & giro['Quantidade de Giro OK'].eq(0)].iterrows():
-        incluir(r.idSetor,r.PDV,'Giro','Giro pendente · '+str(r.Categoria),nome=r['Razão'],visita=r['Frequência visita'])
+    # Giro SOPI: cada equipamento pede R$ 2.000 de faturamento no mês; cada faixa batida conta 1 giro.
+    for _,r in giro[giro.Categoria.isin(['SOPI','VISA'])].iterrows():
+        equip=int(r.Equipamentos) if pd.notna(r.Equipamentos) else 0
+        ok=int(r['Quantidade de Giro OK']) if pd.notna(r['Quantidade de Giro OK']) else 0
+        esperado=float(r['Faturamento Esperado'] or 0); fat=float(r['Faturamento PDV']) if pd.notna(r['Faturamento PDV']) else 0.0
+        if equip<=0 or ok>=equip or fat>=esperado:
+            continue
+        faixa=esperado/equip
+        proximo=round(faixa*(ok+1)-max(fat,0),2)
+        total_falta=round(esperado-fat,2)
+        detalhe=f'Falta {reais(proximo)} para o próximo giro'
+        tarefa=f'Giro {ok} de {equip} · faturar {reais(esperado)} no mês ({reais(faixa)} por equipamento)'
+        itens=[['Equipamentos',str(equip)],['Giros OK',f'{ok} de {equip}'],['Faturamento esperado',reais(esperado)],
+               ['Faturamento PDV',reais(fat)],['Falta',reais(total_falta)]]
+        incluir(r.idSetor,r.PDV,'Giro',tarefa,nome=r['Razão'],visita=r['Frequência visita'],
+                detalhe=detalhe,gap=proximo,extra={'tipo':'valores','itens':itens})
     for _,r in cooler[cooler['SKU >= 10'].eq(0)].iterrows():
         qtd=r['Quantidade SKUs']
         progresso=f'{int(qtd)} de 10 SKUs' if pd.notna(qtd) else 'Conferir 10 SKUs'
