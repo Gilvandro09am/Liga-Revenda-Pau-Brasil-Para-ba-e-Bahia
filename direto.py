@@ -1,6 +1,6 @@
 import sys,json,datetime,pathlib,os
 sys.path.insert(0,'.tools')
-from bases import tabela as table, versao, MES, compras_cooler, vendas_mes
+from bases import tabela as table, versao, MES, compras_cooler, vendas_mes, loja_planificador
 version,stamp=versao()
 targets=table('fMetas')
 assert set(targets.idData.astype(str))=={MES},'Confira o mês das metas'
@@ -82,7 +82,7 @@ for league,rows in guarabira_ligas.items():
 grupos_setor={k:{i['name']:mapa[i['name']] for i in r['items'] if i['name'] in mapa}
              for k,r in setores.items() for mapa in [volumes.GUARABIRA if k.startswith(f'{guarabira.REVENDA}_') else volumes.LIGAS]}
 tarefas_vendas,sugestoes=volumes.oportunidades(vv,{k:m for k,m in grupos_setor.items() if m})
-agenda=oportunidades.construir(setores,clientes,b,selecao,g,c,a,f,portfolio,compras_cooler(c),tarefas_vendas)
+agenda=oportunidades.construir(setores,clientes,b,selecao,g,c,a,f,portfolio,compras_cooler(c),tarefas_vendas,loja_planificador())
 mix={str(setores[k]['sector']):m for k,m in sugestoes.items()}
 for league,rows in groups.items():
     rows.sort(key=lambda x:-x['score'])

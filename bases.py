@@ -26,6 +26,7 @@ for nome in ('dClientes','dSetores'):
 VENDAS = ROOT / 'Fato' / '03.02.37' / '03.02.37.csv'
 CESTAS = ROOT / 'Dimensão' / 'dProdutos' / 'Cesta de Produtos.xlsx'
 PRODUTOS = ROOT / 'Dimensão' / 'dProdutos' / '01.11.CSV'
+PLANIFICADOR = PAINEL / f'fLojaIdealPlanificador{MES}.xlsx'
 
 
 def cervejas(arquivo=CESTAS):
@@ -95,9 +96,19 @@ def compras_cooler(cooler, arquivo=VENDAS):
 
 def versao():
     from guarabira import PDF
-    arquivos = [FONTE,*BEES,*ARQUIVOS.values(),VENDAS,CESTAS,PRODUTOS,PDF]
+    arquivos = [FONTE,*BEES,*ARQUIVOS.values(),VENDAS,CESTAS,PRODUTOS,PLANIFICADOR,PDF]
     estados = [(p.name,st.st_mtime_ns,st.st_size) for p in arquivos for st in [p.stat()]]
-    return hashlib.sha256(repr(('agenda-v6', estados)).encode()).hexdigest(), max(e[1] for e in estados)/1e9
+    return hashlib.sha256(repr(('agenda-v7', estados)).encode()).hexdigest(), max(e[1] for e in estados)/1e9
+
+def loja_planificador(arquivo=PLANIFICADOR):
+    """Planificador de loja ideal por PDV: sortimento, execução e faturamento (Task Cerveja)."""
+    df = excel(arquivo)
+    df = df[pd.to_numeric(df['Cód. PDV'], errors='coerce').notna()].copy()
+    rev = pd.to_numeric(df['Unb Pdv'].astype(str).str.split('_').str[0], errors='coerce').map(UNB)
+    df['idSetor'] = chave(rev, df['Setor Rn'])
+    df['idPDV'] = chave(rev, df['Cód. PDV'])
+    return df.dropna(subset=['idSetor'])
+
 
 def chave(revenda, codigo):
     return revenda.astype('Int64').astype('string')+'_'+pd.to_numeric(codigo,errors='coerce').astype('Int64').astype('string')

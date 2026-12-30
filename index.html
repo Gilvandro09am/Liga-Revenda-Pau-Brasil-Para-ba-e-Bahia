@@ -403,7 +403,7 @@ function priorizar(rows,kpi){
   b.metas.size-a.metas.size||saldoTarefa(a.foco[0])-saldoTarefa(b.foco[0])||
   b.foco.length-a.foco.length||a.p.nome.localeCompare(b.p.nome,'pt-BR'));
 }
-const corKPI={'Marketplace':'#3d4fd1','SKU/PDV':'#0f8f86','Score 5 TT':'#c2307a','Faturamento Score 5':'#c2307a','Portfólio Ideal':'#a0357f','SKU Cooler':'#0a7cc0','Aderência':'#8b3fd9','Task NAB':'#1d9a4a','Giro':'#d0244f','Task de Cerveja':'#b8860b','Task de Match':'#6d4bd6','Task de LN':'#2a7fb8','Volume RGB':'#8a5a2b','NAB Zero':'#178a6c','Pure Gold':'#b08a1e','Pure Gold OW':'#9a7a14','Tri Multipack':'#c0392b','Distribuição LN':'#2f6fa3'};
+const corKPI={'Marketplace':'#3d4fd1','SKU/PDV':'#0f8f86','Score 5 TT':'#c2307a','Faturamento Score 5':'#c2307a','Portfólio Ideal':'#a0357f','SKU Cooler':'#0a7cc0','Aderência':'#8b3fd9','Task NAB':'#1d9a4a','Giro':'#d0244f','Task de Cerveja':'#b8860b','Task de Match':'#6d4bd6','Task de LN':'#2a7fb8','Volume RGB':'#8a5a2b','NAB Zero':'#178a6c','Pure Gold':'#b08a1e','Pure Gold OW':'#9a7a14','Tri Multipack':'#c0392b','Distribuição LN':'#2f6fa3','Loja Ideal':'#d35400'};
 const cor=name=>corKPI[name]||'#6b74b8';
 function abrirAgenda(r,indicador=''){
  const rows=liga.groups[group];
@@ -417,7 +417,7 @@ function abrirAgenda(r,indicador=''){
  $('#agenda').showModal();$('#agMain').scrollTop=0;
 }
 const detalhePDV=['Marketplace','Task NAB','SKU/PDV','Score 5 TT','Aderência','Giro','SKU Cooler','Faturamento Score 5','Portfólio Ideal','Task de Cerveja','Task de Match','Task de LN',
- 'Volume RGB','NAB Zero','Pure Gold','Pure Gold OW','Tri Multipack','Distribuição LN'];
+ 'Volume RGB','NAB Zero','Pure Gold','Pure Gold OW','Tri Multipack','Distribuição LN','Loja Ideal'];
 // SKUs mais vendidos no setor por grupo da 03.02.37, para sugerir o que colocar no PDV.
 let mixSetor={};
 const dataVisita=d=>d==='?'?'Sem data':new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'});
@@ -547,6 +547,7 @@ function listarAgenda(reset){
   'Pure Gold':'03.02.37 · Distribuição: cada SKU de Stella PG 600 e Corona 600 no PDV conta 1. PDVs sem SKU e PDVs com SKU faltando.',
   'Pure Gold OW':'03.02.37 · Distribuição: cada SKU no PDV conta 1. PDVs sem SKU e PDVs com SKU faltando.',
   'Tri Multipack':'03.02.37 · Distribuição dos multipacks de cerveja lata 350 (Brahma, Skol, Budweiser): cada SKU no PDV conta 1.',
+  'Loja Ideal':'Planificador de loja ideal · o PDV vira loja ideal com 2 dos 3 pilares: sortimento (slot completo), execução (50% dos slots) e faturamento (Task Cerveja concluída). Primeiro os PDVs que precisam de só mais 1 pilar.',
   'Giro':'Planilha Giro SOPI · cada equipamento pede R$ 2.000 de faturamento no mês e cada faixa batida conta 1 giro. Primeiro os PDVs mais perto do próximo giro.',
   'Distribuição LN':'03.02.37 · PDVs que compraram no mês sem nenhum long neck. Cada SKU de LN no PDV conta 1.',
   'Score 5 TT':'Faturamento: meta, real e quanto falta para fechar. Portfólio ideal: meta de cada cesta, SKUs comprados e o que colocar no PDV. LN Zero conta em LN e as embalagens retornáveis contam em RGB.'

@@ -1,5 +1,6 @@
 ﻿"""Detalhes locais de visitas. Não alteram a classificação."""
 from metas import pd
+import math
 
 
 def sku_pdv(b):
@@ -82,7 +83,60 @@ def reais(v):
     return 'R$ '+f'{v:,.2f}'.replace(',','X').replace('.',',').replace('X','.')
 
 
-def construir(setores, clientes, bees, filtros_bees, giro, cooler, aderencia, score, portfolio, compras, vendas=()):
+def _slot(v):
+    try:
+        feito, total = (int(float(x)) for x in str(v).split('/'))
+        return feito, total
+    except ValueError:
+        return None
+
+
+def lojaideal(r):
+    """Texto da oportunidade de Loja Ideal, ou None se o PDV já tem 2 pilares ou não tem dados."""
+    if pd.isna(r.get('Pontuação Total')):
+        return None
+    sort_ok = (r.get('[Sortimento] Pontos') or 0) > 0
+    exec_ok = (r.get('[Execução] Pontos') or 0) > 0
+    sem_task = pd.isna(r.get('[Faturamento] Tasks Cerveja'))
+    fat_ok = not sem_task and (r.get('[Faturamento] Pontos') or 0) > 0
+    ok = sort_ok + exec_ok + fat_ok
+    if ok >= 2:
+        return None
+    falta = 2 - ok
+    faltando, itens = [], []
+    sort = _slot(r.get('[Sortimento] Slot'))
+    itens.append(['Sortimento', ('✓ ' if sort_ok else '')+(f'{sort[0]} / {sort[1]} slot' if sort else 'sem slot')])
+    if not sort_ok and sort:
+        faltando.append('Sortimento: completar o slot de sortimento')
+    exe = _slot(r.get('[Exec. Total] Slot'))
+    if exe and exe[1]:
+        gap = math.ceil(float(r.get('[Exec. Total] GAP') or 0))
+        itens.append(['Execução', ('✓ ' if exec_ok else '')+f'{exe[0]} / {exe[1]} slots (meta 50%)'])
+        if not exec_ok:
+            faltando.append(f'Execução: executar mais {gap} slot'+('s' if gap != 1 else '')+f' ({exe[0]} de {exe[1]}, meta 50%)')
+        partes = [(n, _slot(r.get(f'[Exec. {n}] Slot'))) for n in ('Ponto Extra','Gôndola','Gelado','Input Manual')]
+        detalhe_exec = ' · '.join(f'{n} {x[0]}/{x[1]}' for n, x in partes if x and x[1])
+        if detalhe_exec:
+            itens.append(['Slots de execução', detalhe_exec])
+    else:
+        itens.append(['Execução', 'sem slots de execução'])
+    if sem_task:
+        itens.append(['Faturamento', 'sem Task Cerveja no mês'])
+    else:
+        fat = _slot(r.get('[Faturamento] Tasks Cerveja'))
+        itens.append(['Faturamento', ('✓ ' if fat_ok else '')+(f'Task Cerveja {fat[0]} / {fat[1]}' if fat else 'Task Cerveja')])
+        if not fat_ok:
+            faltando.append('Faturamento: concluir a Task Cerveja')
+    pilares = [n for n, v in (('Sortimento', sort_ok), ('Execução', exec_ok), ('Faturamento', fat_ok)) if v]
+    if len(faltando) < falta:
+        return None  # Sem pilares suficientes ao alcance neste mês.
+    escolha = '' if len(faltando) == falta else (' (um destes)' if falta == 1 else ' (dois destes)')
+    tarefa = ('Falta 1 pilar' if falta == 1 else 'Faltam 2 pilares')+escolha+' · '+' | '.join(faltando)
+    detalhe = 'Pilares OK: '+(', '.join(pilares) if pilares else 'nenhum')+f' · {int(r["Pontuação Total"])} pts'
+    return tarefa, detalhe, falta, {'tipo':'valores','itens':itens}
+
+
+def construir(setores, clientes, bees, filtros_bees, giro, cooler, aderencia, score, portfolio, compras, vendas=(), loja=None):
     cadastro = clientes.set_index('idPDV')
     agenda = {str(r['sector']): {} for r in setores.values()}
     permitidos = {k:{i['name'] for i in r['items']} for k,r in setores.items()}
@@ -121,6 +175,13 @@ def construir(setores, clientes, bees, filtros_bees, giro, cooler, aderencia, sc
         for k,pdv,tarefa,dia,h,meta,real in aberto[['idSetor','Pdv','texto','dia','historico','QTD Solicitada','QTD Já Comprada']].itertuples(index=False,name=None):
             detalhe,gap = saldo(meta,real)
             incluir(k,pdv,nome,tarefa,dia,historico=h,detalhe=detalhe,gap=gap)
+
+    # Loja Ideal: o PDV precisa de 2 dos 3 pilares (sortimento, execução e faturamento).
+    if loja is not None:
+        for _,r in loja.iterrows():
+            linha = lojaideal(r)
+            if linha:
+                incluir(r.idSetor,r['Cód. PDV'],'Loja Ideal',linha[0],nome=r['Nome do Pdv'],detalhe=linha[1],gap=linha[2],extra=linha[3])
 
     # Giro SOPI: cada equipamento pede R$ 2.000 de faturamento no mês; cada faixa batida conta 1 giro.
     for _,r in giro[giro.Categoria.isin(['SOPI','VISA'])].iterrows():
