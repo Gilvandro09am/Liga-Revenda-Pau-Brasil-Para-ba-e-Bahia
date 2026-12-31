@@ -10,7 +10,7 @@ Mês pela emissão, operações 1, 2 e 60 sem cancelamento; setor do cadastro do
 """
 from io import BytesIO
 
-from bases import CESTAS, PRODUTOS, numero_br, pd
+from bases import PRODUTOS, cestas, numero_br, pd
 
 # tipo: volume (hl) ou distribuicao (PDV × SKU). cestas: união; e: interseção; nome: filtro no nome do produto.
 GRUPOS = {
@@ -32,12 +32,9 @@ GUARABIRA = {'Pure Gold': 'pg_corona', 'Pure Gold OW': 'pg_ow', 'Tri Multipack':
 SUGESTOES = 6
 
 
-def codigos(arquivo=CESTAS):
-    """{grupo: {código: nome do produto}} pela Cesta de Produtos."""
-    df = pd.read_excel(BytesIO(arquivo.read_bytes()), engine='calamine')
-    df['cod'] = pd.to_numeric(df['Código Abreviado Produto'], errors='coerce')
-    df = df.dropna(subset=['cod'])
-    df['Nome Cesta'] = df['Nome Cesta'].astype(str).str.strip()
+def codigos():
+    """{grupo: {código: nome do produto}} pela Cesta de Produtos (Z + BI)."""
+    df = cestas()
     nomes = df.groupby('cod')['Nome Produto'].first().astype(str).str.strip()
     resultado = {}
     for chave, g in GRUPOS.items():
@@ -47,7 +44,7 @@ def codigos(arquivo=CESTAS):
         if g.get('nome'):
             conjunto = {c for c in conjunto if pd.Series([nomes[c]]).str.contains(g['nome'], case=False).iloc[0]}
         if not conjunto:
-            raise ValueError(f'Cesta sem produtos para {g["rotulo"]} em {arquivo.name}')
+            raise ValueError(f'Cesta sem produtos para {g["rotulo"]}')
         resultado[chave] = {int(c): nomes[c] for c in conjunto}
     return resultado
 

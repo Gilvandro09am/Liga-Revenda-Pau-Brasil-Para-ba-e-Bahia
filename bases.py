@@ -25,19 +25,45 @@ for nome in ('dClientes','dSetores'):
 
 VENDAS = ROOT / 'Fato' / '03.02.37' / '03.02.37.csv'
 CESTAS = ROOT / 'Dimensão' / 'dProdutos' / 'Cesta de Produtos.xlsx'
+# O BI Volumes Pau Brasil traz uma Cesta de Produtos mais nova que a do Z (pasta de rede sem acesso daqui).
+BI_VOLUMES = Path.home() / 'Downloads' / 'Volumes Pau Brasil.pbix'
 PRODUTOS = ROOT / 'Dimensão' / 'dProdutos' / '01.11.CSV'
 PLANIFICADOR = PAINEL / f'fLojaIdealPlanificador{MES}.xlsx'
 TASKS_COMPRA = PAINEL / f'fBeesForcePauBrasilTasksDeCompra{MES}.xlsx'
 
 
-def cervejas(arquivo=CESTAS):
+def cervejas():
     # Cesta oficial de cervejas sem Match (Beats, Mike's, Isla e similares).
-    df = pd.read_excel(BytesIO(arquivo.read_bytes()), engine='calamine')
-    df = df[df['Nome Cesta'].astype(str).str.strip().eq('Cerveja S/Match')]
+    df = cestas()
+    df = df[df['Nome Cesta'].eq('Cerveja S/Match')]
     if df.empty:
-        raise ValueError('Cesta Cerveja S/Match ausente em '+arquivo.name)
-    codigos = pd.to_numeric(df['Código Abreviado Produto'], errors='coerce')
-    return {int(c): str(n).strip() for c, n in zip(codigos, df['Nome Produto']) if pd.notna(c)}
+        raise ValueError('Cesta Cerveja S/Match ausente')
+    return {int(c): str(n).strip() for c, n in zip(df.cod, df['Nome Produto'])}
+
+
+def cestas(arquivo=CESTAS, bi=BI_VOLUMES):
+    """Cesta de Produtos do Z somada à do BI Volumes Pau Brasil, quando o .pbix existe.
+
+    Colunas: Código Abreviado Produto, Nome Cesta, Nome Produto. A leitura do .pbix leva
+    um minuto; a cópia local vale enquanto o arquivo não mudar.
+    """
+    campos = ['Código Abreviado Produto','Nome Cesta','Nome Produto']
+    partes = [pd.read_excel(BytesIO(arquivo.read_bytes()), engine='calamine')[campos]]
+    if bi.exists():
+        st = bi.stat()
+        cache = Path(__file__).parent / '.tools' / 'cesta_bi.pkl'
+        dados = pd.read_pickle(cache) if cache.exists() else None
+        if dados is None or dados.attrs.get('origem') != (st.st_mtime_ns, st.st_size):
+            from pbixray import PBIXRay
+            dados = PBIXRay(str(bi)).get_table('Cesta')[campos]
+            dados.attrs['origem'] = (st.st_mtime_ns, st.st_size)
+            cache.parent.mkdir(exist_ok=True)
+            dados.to_pickle(cache)
+        partes.append(dados)
+    df = pd.concat(partes, ignore_index=True)
+    df['Nome Cesta'] = df['Nome Cesta'].astype(str).str.strip()
+    df['cod'] = pd.to_numeric(df['Código Abreviado Produto'], errors='coerce')
+    return df.dropna(subset=['cod']).drop_duplicates(['cod','Nome Cesta'])
 
 
 def numero_br(serie):
@@ -97,9 +123,9 @@ def compras_cooler(cooler, arquivo=VENDAS):
 
 def versao():
     from guarabira import PDF
-    arquivos = [FONTE,*BEES,*ARQUIVOS.values(),VENDAS,CESTAS,PRODUTOS,PLANIFICADOR,TASKS_COMPRA,PDF]
+    arquivos = [FONTE,*BEES,*ARQUIVOS.values(),VENDAS,CESTAS,PRODUTOS,PLANIFICADOR,TASKS_COMPRA,PDF]+([BI_VOLUMES] if BI_VOLUMES.exists() else [])
     estados = [(p.name,st.st_mtime_ns,st.st_size) for p in arquivos for st in [p.stat()]]
-    return hashlib.sha256(repr(('agenda-v8', estados)).encode()).hexdigest(), max(e[1] for e in estados)/1e9
+    return hashlib.sha256(repr(('agenda-v9', estados)).encode()).hexdigest(), max(e[1] for e in estados)/1e9
 
 def loja_planificador(arquivo=PLANIFICADOR):
     """Planificador de loja ideal por PDV: sortimento, execução e faturamento (Task Cerveja)."""

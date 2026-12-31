@@ -32,7 +32,7 @@ As ligas ON e OFF de Guarabira usam o PDF `Liga Pau Brasil Brejo - <Mês> - <Ano
 
 ## Volumes, coberturas e distribuições
 
-Não há planilha manual. `volumes.py` calcula pela 03.02.37 do mês as regras do BI Volumes Pau Brasil. Como no BI, o mês é o da data de emissão da nota e entram as operações 1, 2 e 60 sem motivo de cancelamento. O setor é o do cadastro do cliente (dClientes); sem cadastro, vale o setor da nota.
+Não há planilha manual. `volumes.py` calcula pela 03.02.37 do mês as regras do BI Volumes Pau Brasil. Como no BI, o mês é o da data de emissão da nota e entram as operações 1, 2 e 60 sem motivo de cancelamento. O setor é o do cadastro do cliente (dClientes); sem cadastro, vale o setor da nota. As cestas são as do arquivo `Cesta de Produtos.xlsx` do Z somadas às da Cesta de Produtos gravada no BI (`Downloads\Volumes Pau Brasil.pbix`), que é mais nova. Sem o BI, o painel usa só o arquivo do Z e alguns produtos novos, como a Stella Pure Gold One Way 600, ficam de fora do RGB.
 
 - **Volume**: hectolitros, Qtde × Fator Hecto da `01.11.CSV`, somados por cesta da `Cesta de Produtos.xlsx`. Volume RGB usa a cesta Cerveja RGB e NAB Zero usa a cesta Refri Zero.
 - **Cobertura**: PDVs distintos com qualquer quantidade na cesta. Duas caixas de Brahma lata contam 1.
