@@ -27,6 +27,7 @@ VENDAS = ROOT / 'Fato' / '03.02.37' / '03.02.37.csv'
 CESTAS = ROOT / 'Dimensão' / 'dProdutos' / 'Cesta de Produtos.xlsx'
 PRODUTOS = ROOT / 'Dimensão' / 'dProdutos' / '01.11.CSV'
 PLANIFICADOR = PAINEL / f'fLojaIdealPlanificador{MES}.xlsx'
+TASKS_COMPRA = PAINEL / f'fBeesForcePauBrasilTasksDeCompra{MES}.xlsx'
 
 
 def cervejas(arquivo=CESTAS):
@@ -96,9 +97,9 @@ def compras_cooler(cooler, arquivo=VENDAS):
 
 def versao():
     from guarabira import PDF
-    arquivos = [FONTE,*BEES,*ARQUIVOS.values(),VENDAS,CESTAS,PRODUTOS,PLANIFICADOR,PDF]
+    arquivos = [FONTE,*BEES,*ARQUIVOS.values(),VENDAS,CESTAS,PRODUTOS,PLANIFICADOR,TASKS_COMPRA,PDF]
     estados = [(p.name,st.st_mtime_ns,st.st_size) for p in arquivos for st in [p.stat()]]
-    return hashlib.sha256(repr(('agenda-v7', estados)).encode()).hexdigest(), max(e[1] for e in estados)/1e9
+    return hashlib.sha256(repr(('agenda-v8', estados)).encode()).hexdigest(), max(e[1] for e in estados)/1e9
 
 def loja_planificador(arquivo=PLANIFICADOR):
     """Planificador de loja ideal por PDV: sortimento, execução e faturamento (Task Cerveja)."""
@@ -108,6 +109,39 @@ def loja_planificador(arquivo=PLANIFICADOR):
     df['idSetor'] = chave(rev, df['Setor Rn'])
     df['idPDV'] = chave(rev, df['Cód. PDV'])
     return df.dropna(subset=['idSetor'])
+
+
+# Blocos Meta/Valid/% da planilha de tasks de compra, na ordem das colunas do relatório.
+CESTAS_COMPRA = {'DESENVOLVIMENTO PORTIFÓLIO':'desenvolvimento','CERVEJA':'cerveja','NAB':'nab','MATCH':'match',
+                 'VOLUME':'volume','MARKETPLACE':'mkt','CERVEJA ZERO':'cerveja_zero','SKU PDV':'sku'}
+
+
+def tasks_compra(arquivo=TASKS_COMPRA):
+    """Tasks de compra validadas por setor (BeesForce Pau Brasil), uma coluna por cesta."""
+    df = pd.read_excel(BytesIO(arquivo.read_bytes()), sheet_name='Export', header=None, engine='calamine')
+    linha = df.index[df[0].astype(str).str.strip().eq('Operação')]
+    if not len(linha):
+        raise ValueError('Cabeçalho Operação ausente em '+arquivo.name)
+    linha = linha[0]
+    cab = [str(x).strip() for x in df.loc[linha]]
+    if cab[:3] != ['Operação','Setor','|'] or cab[3:] != ['Meta','Valid','%']*len(CESTAS_COMPRA):
+        raise ValueError('Layout inesperado em '+arquivo.name)
+    # Nomes das cestas na linha de cima (células mescladas); sem ela, vale a ordem padrão.
+    titulos = [str(df.loc[linha-1, 3+3*i]).strip().upper() for i in range(len(CESTAS_COMPRA))] if linha > 0 else []
+    if any(t != 'NAN' for t in titulos):
+        if titulos != list(CESTAS_COMPRA):
+            raise ValueError('Cestas inesperadas em '+arquivo.name+': '+', '.join(titulos))
+    df = df.loc[linha+1:]
+    df = df[pd.to_numeric(df[1], errors='coerce').notna()]
+    rev = pd.to_numeric(df[0].astype(str).str.split(' ').str[0], errors='coerce').map(UNB)
+    meta = lambda i: pd.to_numeric(df[3+3*i], errors='coerce').fillna(0)
+    # Conferência: a meta de desenvolvimento é a soma das metas de cerveja, NAB e match.
+    if ((meta(0)-meta(1)-meta(2)-meta(3)).abs() > 0.5).any():
+        raise ValueError('Confira a ordem das cestas em '+arquivo.name)
+    out = pd.DataFrame({nome: pd.to_numeric(df[4+3*i], errors='coerce').fillna(0).values
+                        for i, nome in enumerate(CESTAS_COMPRA.values())}, index=chave(rev, df[1]).values)
+    out = out[out.index.notna()]
+    return out.groupby(level=0).sum()
 
 
 def chave(revenda, codigo):

@@ -1,6 +1,6 @@
 import sys,json,datetime,pathlib,os
 sys.path.insert(0,'.tools')
-from bases import tabela as table, versao, MES, compras_cooler, vendas_mes, loja_planificador
+from bases import tabela as table, versao, MES, compras_cooler, vendas_mes, loja_planificador, tasks_compra
 version,stamp=versao()
 targets=table('fMetas')
 assert set(targets.idData.astype(str))=={MES},'Confira o mês das metas'
@@ -21,6 +21,7 @@ b['idSetor']=b.idPdv.map(clientes.set_index('idPDV').idSetor)
 # Volumes, coberturas e distribuições direto da 03.02.37 (sem planilha manual).
 vv=volumes.preparar(vendas_mes())
 g=table('fGiro')
+compra=tasks_compra()
 a=table('fAderencia').dropna(subset=['PDV Aderido e Executado'])
 s=table('fScoreIndependente')
 f=table('Fscore')
@@ -29,9 +30,10 @@ vis=table('fVendendoComBees')
 visits=total(vis,'Visitas Efetivas')
 bonus=(total(vis,'Aba Presentinho')/visits).clip(upper=1).fillna(0)
 metrics={
-'Marketplace':('TASK MARKETPLACE',count(b[selecao['Marketplace'] & b.Validada.gt(0)])),
-'Task NAB':('TASK NAB',count(b[selecao['Task NAB'] & b.Validada.gt(0)])),
-'SKU/PDV':('sku/pdv cerveja',total(b[selecao['SKU/PDV']],'Validada')),
+# Tasks de compra validadas: planilha fBeesForcePauBrasilTasksDeCompra (metas continuam da fMetas).
+'Marketplace':('TASK MARKETPLACE',compra['mkt']),
+'Task NAB':('TASK NAB',compra['nab']),
+'SKU/PDV':('sku/pdv cerveja',compra['sku']),
 'Score 5 TT':('TASK FAT|FSCORE FATURAMENTO',total(portfolio,'Column11').add(count(f[f['TASK FAT']==1]),fill_value=0)),
 'NAB Zero':('VOL NAB ZERO',volumes.realizado(vv,volumes.LIGAS['NAB Zero'])),
 'Volume RGB':('VOL RGB',volumes.realizado(vv,volumes.LIGAS['Volume RGB'])),
@@ -74,7 +76,7 @@ for r in table('dSetores').dropna(subset=['GV','Setor']).itertuples():
         raise ValueError(f'Confira vendedor e metas do setor {r.Setor}')
     groups[league].append(dict(name=str(r.Vendedor).strip(),sector=int(r.Setor),items=items,points=points,score=float(points+(actual/target if target else 0))))
     setores[key]=groups[league][-1]
-guarabira_ligas,guarabira_data=guarabira.construir(b,f,portfolio,table('fLojaIdeal'),vv)
+guarabira_ligas,guarabira_data=guarabira.construir(b,f,portfolio,table('fLojaIdeal'),vv,compra)
 for league,rows in guarabira_ligas.items():
     groups[league]=rows
     for r in rows:

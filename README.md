@@ -22,9 +22,13 @@ SKU/PDV, Task MKT, Task NAB, Giro, SKU Cooler, Aderência, Score 5 e os indicado
 
 A temporada está configurada para dezembro, com 15 participantes em Patos, 17 em Sousa 11 no Segmentado, 14 em Guarabira ON e 3 em Guarabira OFF. Para mudar de mês, revise os arquivos, os participantes, as regras e os títulos das páginas.
 
+## Tasks de compra
+
+Task de Cerveja, Task NAB, Task de Match, Task MKT e SKU/PDV usam as tasks validadas da planilha `fBeesForcePauBrasilTasksDeCompra<AAAAMM>.xlsx` da pasta Painel Digital, em todas as ligas. As metas continuam as mesmas. A planilha tem um bloco Meta, Valid e % por cesta, nesta ordem: Desenvolvimento Portfólio, Cerveja, NAB, Match, Volume, Marketplace, Cerveja Zero e SKU PDV. O painel confere os nomes das cestas e a soma das metas de Cerveja, NAB e Match. As oportunidades por PDV continuam vindo das tarefas abertas do relatório BeesForce.
+
 ## Guarabira
 
-As ligas ON e OFF de Guarabira usam o PDF `Liga Pau Brasil Brejo - <Mês> - <Ano>.pdf` da pasta raiz das bases. O painel lê do PDF as metas e os nomes dos vendedores. Os realizados de Faturamento e Portfólio Score 5, Task de Cerveja, Task MKT, SKU/PDV TT, Task de Match, Task de LN e Loja Ideal são calculados pelas bases com as fórmulas da liga. A Task de LN conta as tarefas validadas com LN ou Long Neck no texto. Stella PG, Tri Multipack e Distribuição de LN saem da 03.02.37 (veja abaixo). Task NAB usa o realizado do PDF e aparece marcada com PDF. Atualize o PDF para renovar esse valor. Inclua `'PAU BRASIL GUARABIRA'` em `NOMES` no `config_local.py`.
+As ligas ON e OFF de Guarabira usam o PDF `Liga Pau Brasil Brejo - <Mês> - <Ano>.pdf` da pasta raiz das bases. O painel lê do PDF as metas e os nomes dos vendedores. Os realizados de Faturamento e Portfólio Score 5, Task de LN e Loja Ideal são calculados pelas bases com as fórmulas da liga. A Task de LN conta as tarefas validadas do relatório BeesForce com LN ou Long Neck no texto. Stella PG, Tri Multipack e Distribuição de LN saem da 03.02.37 (veja abaixo). As tasks de compra seguem a seção anterior. Inclua `'PAU BRASIL GUARABIRA'` em `NOMES` no `config_local.py`.
 
 ## Volumes, coberturas e distribuições
 

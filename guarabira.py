@@ -21,10 +21,10 @@ BEES = PAINEL / f'fBeesForce{MES}Guarabira.xlsx'
 # Colunas na ordem do PDF: (nome no painel, peso, fonte do realizado).
 LIGAS = {
     'Guarabira ON': [('Faturamento Score 5', 15, 'fat'), ('Portfólio Ideal', 15, 'port'),
-                     ('Task de Cerveja', 20, 'cerveja'), ('Task NAB', 10, 'pdf'),
+                     ('Task de Cerveja', 20, 'cerveja'), ('Task NAB', 10, 'nab'),
                      ('Marketplace', 10, 'mkt'), ('SKU/PDV', 15, 'sku'),
                      ('Task de LN', 15, 'ln'), ('Pure Gold', 15, 'vendas')],
-    'Guarabira OFF': [('Task de Cerveja', 15, 'cerveja'), ('Task NAB', 10, 'pdf'),
+    'Guarabira OFF': [('Task de Cerveja', 15, 'cerveja'), ('Task NAB', 10, 'nab'),
                       ('Marketplace', 10, 'mkt'), ('SKU/PDV', 10, 'sku'),
                       ('Task de Match', 15, 'match'), ('Pure Gold OW', 10, 'vendas'),
                       ('Tri Multipack', 15, 'vendas'), ('Loja Ideal', 15, 'loja'),
@@ -64,13 +64,11 @@ def ler_pdf(arquivo=PDF):
     return resultado
 
 
-def realizados(bees, score, portfolio, loja, vendas):
+def realizados(bees, score, portfolio, loja, vendas, compra):
     """Realizado por setor (número do setor) com as fórmulas do PBIX da liga."""
     b = bees[bees.idPdv.str.startswith(f'{REVENDA}_', na=False)].copy()
     setor = pd.to_numeric(b.Setor, errors='coerce').astype('Int64')
     valida = b.Validada.gt(0)
-    portfolio_dp = b['Cluster Primário'].str.contains('Desenvolvimento de Portfólio', na=False)
-    categoria = b.Categoria.fillna('')
     texto = b['Texto da Tarefa'].fillna('')
     conta = lambda m: b[m].groupby(setor[m]).size()
 
@@ -85,13 +83,9 @@ def realizados(bees, score, portfolio, loja, vendas):
         df = da_revenda(df)
         return pd.to_numeric(df[coluna], errors='coerce').groupby(df.idSetor.str.split('_').str[1].astype(int)).sum()
 
-    sku = b['Cluster Secundário'].eq('SKU/PDV') & texto.str.contains(
-        'SKUs distintos de (?:CERVEJA|NAB|MATCH|MARKETPLACE)', case=False)
     return {
-        'cerveja': conta(valida & portfolio_dp & categoria.str.contains('beer', case=False)),
-        'match': conta(valida & portfolio_dp & categoria.str.contains('match', case=False)),
-        'mkt': conta(valida & b['Cluster Primário'].eq('Marketplace')),
-        'sku': b[sku].Validada.groupby(setor[sku]).sum(),
+        # Tasks de compra validadas da planilha fBeesForcePauBrasilTasksDeCompra.
+        **{k: da_setor(compra[k]) for k in ('cerveja', 'nab', 'match', 'mkt', 'sku')},
         # Task de LN: tasks validadas com Long Neck no texto da tarefa.
         'ln': conta(valida & texto.str.contains(r'\bLN\b|LONG ?NECK', case=False)),
         'fat': por_setor(score, 'TASK FAT'),
@@ -102,10 +96,10 @@ def realizados(bees, score, portfolio, loja, vendas):
     }
 
 
-def construir(bees, score, portfolio, loja, vendas, arquivo=PDF):
+def construir(bees, score, portfolio, loja, vendas, compra, arquivo=PDF):
     """Retorna {liga: [vendedores]} no formato das outras ligas e a data do PDF."""
     pdf = ler_pdf(arquivo)
-    real = realizados(bees, score, portfolio, loja, vendas)
+    real = realizados(bees, score, portfolio, loja, vendas, compra)
     ligas = {}
     for liga, colunas in LIGAS.items():
         linhas = []
