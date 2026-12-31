@@ -6,7 +6,7 @@ regras do BI Volumes Pau Brasil:
 - Cobertura: PDVs distintos com compra na cesta, qualquer quantidade.
 - Distribuição: pares PDV × SKU distintos na cesta. Stella PG 600 One Way e
   Stella PG 600 no mesmo PDV contam 2.
-O setor é o da venda na 03.02.37.
+Mês pela emissão, operações 1, 2 e 60 sem cancelamento; setor do cadastro do cliente.
 """
 from io import BytesIO
 

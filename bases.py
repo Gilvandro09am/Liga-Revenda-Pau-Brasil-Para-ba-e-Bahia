@@ -47,26 +47,26 @@ def numero_br(serie):
 def vendas_mes(arquivo=VENDAS):
     """Vendas do mês da liga na 03.02.37: uma linha por setor da venda, PDV e produto, com a quantidade.
 
-    Notas de venda (operação 1) autorizadas, ativas ou emitidas (status A ou E), sem cancelamento.
+    Mesmas regras do BI Volumes Pau Brasil: mês pela data de emissão, operações 1, 2 e 60,
+    sem motivo de cancelamento e quantidade diferente de zero.
     A leitura completa leva alguns minutos; a cópia local vale enquanto o arquivo não mudar.
     """
     st = arquivo.stat()
-    cache = Path(__file__).parent / '.tools' / f'vendas_v2_{MES}.pkl'
+    cache = Path(__file__).parent / '.tools' / f'vendas_v3_{MES}.pkl'
     if cache.exists():
         dados = pd.read_pickle(cache)
         if dados.attrs.get('origem') == (st.st_mtime_ns, st.st_size):
             return dados
-    campos = ['Filial','Operacao .','Dt. Operacao','Status','Mot. Cancelamento','Cliente','Produto','Descrição','Qtde','Status NF-e','Setor']
+    campos = ['Filial','Operacao .','Emissao','Mot. Cancelamento','Cliente','Produto','Descrição','Qtde','Setor']
     partes = []
     for bloco in pd.read_csv(BytesIO(arquivo.read_bytes()), sep=';', encoding='cp1252', dtype=str,
-                             quoting=3, usecols=campos, chunksize=50000):
+                             quoting=3, usecols=lambda c: c.strip() in campos, chunksize=50000):
+        bloco.columns = bloco.columns.str.strip()
         qtde = numero_br(bloco.Qtde)
-        vendas = bloco[bloco['Dt. Operacao'].str.endswith('/'+MES[4:]+'/'+MES[:4], na=False)
-                       & pd.to_numeric(bloco['Operacao .'], errors='coerce').eq(1)
-                       & bloco.Status.str.strip().isin(['A','E'])
+        vendas = bloco[bloco['Emissao'].str.strip().str.endswith('/'+MES[4:]+'/'+MES[:4], na=False)
+                       & pd.to_numeric(bloco['Operacao .'], errors='coerce').isin([1, 2, 60])
                        & bloco['Mot. Cancelamento'].fillna('').str.strip().eq('')
-                       & bloco['Status NF-e'].str.strip().isin(['Autorizada','Contingen/ Autorizada'])
-                       & qtde.gt(0)]
+                       & qtde.ne(0) & qtde.notna()]
         revenda = pd.to_numeric(vendas.Filial, errors='coerce').map(FILIAIS)
         partes.append(pd.DataFrame({'setor': chave(revenda, vendas.Setor), 'pdv': chave(revenda, vendas.Cliente),
                                     'Produto': pd.to_numeric(vendas.Produto, errors='coerce'),

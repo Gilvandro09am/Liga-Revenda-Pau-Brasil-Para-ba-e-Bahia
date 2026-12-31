@@ -19,7 +19,11 @@ selecao=oportunidades.filtros(b)
 b['idSetor']=b.idPdv.map(clientes.set_index('idPDV').idSetor)
 
 # Volumes, coberturas e distribuições direto da 03.02.37 (sem planilha manual).
-vv=volumes.preparar(vendas_mes())
+# Como no BI, o setor é o do cadastro do cliente; sem cadastro, fica o setor da nota.
+vendas=vendas_mes().copy()
+vendas['setor']=vendas.pdv.map(clientes.set_index('idPDV').idSetor).fillna(vendas.setor)
+vendas=vendas.groupby(['setor','pdv','Produto'],as_index=False).agg({'Descrição':'first','qtde':'sum'})
+vv=volumes.preparar(vendas)
 g=table('fGiro')
 compra=tasks_compra()
 a=table('fAderencia').dropna(subset=['PDV Aderido e Executado'])
